@@ -1,0 +1,279 @@
+\pgfkeys{
+  /cp/block/.is family,
+  /cp/block,
+  at/.store in=\cpBlockAt,
+  at={(0,0)},
+  width/.store in=\cpBlockWidth,
+  width=2.2,
+  height/.store in=\cpBlockHeight,
+  height=1.4,
+  label/.store in=\cpBlockLabel,
+  label={},
+  label position/.store in=\cpBlockLabelPosition,
+  label position=center,
+}
+
+\NewDocumentCommand{\cpBlock}{O{}}{%
+  \pgfkeys{/cp/block, at={(0,0)}, width=2.2, height=1.4, label={}, label position=center, #1}%
+  \path \cpBlockAt coordinate (cpBlockOrigin);
+  \draw[/cp/object/block] \cpBlockAt rectangle ++(\cpBlockWidth,\cpBlockHeight);
+  \cp@setifnotempty{%
+    \pgfmathsetmacro{\cpBlockLabelX}{0.5}
+    \pgfmathsetmacro{\cpBlockLabelY}{0.5}
+    \edef\cpBlockLabelPositionValue{\cpBlockLabelPosition}%
+    \def\cp@center{center}%
+    \def\cp@left{left}%
+    \def\cp@right{right}%
+    \def\cp@top{top}%
+    \def\cp@bottom{bottom}%
+    \def\cp@centerleft{center-left}%
+    \def\cp@centerright{center-right}%
+    \ifx\cpBlockLabelPositionValue\cp@left
+      \pgfmathsetmacro{\cpBlockLabelX}{0.34}
+    \else\ifx\cpBlockLabelPositionValue\cp@right
+      \pgfmathsetmacro{\cpBlockLabelX}{0.66}
+    \else\ifx\cpBlockLabelPositionValue\cp@top
+      \pgfmathsetmacro{\cpBlockLabelY}{0.70}
+    \else\ifx\cpBlockLabelPositionValue\cp@bottom
+      \pgfmathsetmacro{\cpBlockLabelY}{0.30}
+    \else\ifx\cpBlockLabelPositionValue\cp@centerleft
+      \pgfmathsetmacro{\cpBlockLabelX}{0.36}
+    \else\ifx\cpBlockLabelPositionValue\cp@centerright
+      \pgfmathsetmacro{\cpBlockLabelX}{0.64}
+    \fi\fi\fi\fi\fi\fi
+    \node[/cp/label] at ($(cpBlockOrigin)+({\cpBlockLabelX*\cpBlockWidth},{\cpBlockLabelY*\cpBlockHeight})$) {\cpBlockLabel};
+  }{\cpBlockLabel}
+}
+
+\pgfkeys{
+  /cp/mass/.is family,
+  /cp/mass,
+  at/.store in=\cpMassAt,
+  at={(0,0)},
+  width/.store in=\cpMassWidth,
+  width=1.2,
+  height/.store in=\cpMassHeight,
+  height=1.2,
+  label/.store in=\cpMassLabel,
+  label={$m$},
+  label position/.store in=\cpMassLabelPosition,
+  label position=center,
+}
+
+\NewDocumentCommand{\cpMass}{O{}}{%
+  \pgfkeys{/cp/mass, at={(0,0)}, width=1.2, height=1.2, label={$m$}, label position=center, #1}%
+  \path \cpMassAt coordinate (cpMassOrigin);
+  \draw[/cp/object/mass] \cpMassAt rectangle ++(\cpMassWidth,\cpMassHeight);
+  \pgfmathsetmacro{\cpMassLabelX}{0.5}
+  \pgfmathsetmacro{\cpMassLabelY}{0.5}
+  \edef\cpMassLabelPositionValue{\cpMassLabelPosition}%
+  \def\cp@center{center}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \def\cp@top{top}%
+  \def\cp@bottom{bottom}%
+  \def\cp@centerleft{center-left}%
+  \def\cp@centerright{center-right}%
+  \ifx\cpMassLabelPositionValue\cp@left
+    \pgfmathsetmacro{\cpMassLabelX}{0.34}
+  \else\ifx\cpMassLabelPositionValue\cp@right
+    \pgfmathsetmacro{\cpMassLabelX}{0.66}
+  \else\ifx\cpMassLabelPositionValue\cp@top
+    \pgfmathsetmacro{\cpMassLabelY}{0.70}
+  \else\ifx\cpMassLabelPositionValue\cp@bottom
+    \pgfmathsetmacro{\cpMassLabelY}{0.30}
+  \else\ifx\cpMassLabelPositionValue\cp@centerleft
+    \pgfmathsetmacro{\cpMassLabelX}{0.36}
+  \else\ifx\cpMassLabelPositionValue\cp@centerright
+    \pgfmathsetmacro{\cpMassLabelX}{0.64}
+  \fi\fi\fi\fi\fi\fi
+  \node[/cp/label] at ($(cpMassOrigin)+({\cpMassLabelX*\cpMassWidth},{\cpMassLabelY*\cpMassHeight})$) {\cpMassLabel};
+}
+
+\pgfkeys{
+  /cp/pointmass/.is family,
+  /cp/pointmass,
+  at/.store in=\cpPointMassAt,
+  at={(0,0)},
+  radius/.store in=\cpPointMassRadius,
+  radius=1.5pt,
+  label/.store in=\cpPointMassLabel,
+  label={},
+}
+
+\NewDocumentCommand{\cpPointMass}{O{}}{%
+  \pgfkeys{/cp/pointmass, at={(0,0)}, radius=1.5pt, label={}, #1}%
+  \filldraw[black] \cpPointMassAt circle[radius=\cpPointMassRadius];
+  \cp@setifnotempty{%
+    \node[/cp/label, right] at \cpPointMassAt {\cpPointMassLabel};
+  }{\cpPointMassLabel}
+}
+
+\pgfkeys{
+  /cp/pulley/.is family,
+  /cp/pulley,
+  at/.store in=\cpPulleyAt,
+  at={(0,0)},
+  radius/.store in=\cpPulleyRadius,
+  radius=0.45,
+  label/.store in=\cpPulleyLabel,
+  label={},
+}
+
+\NewDocumentCommand{\cpPulley}{O{}}{%
+  \pgfkeys{/cp/pulley, at={(0,0)}, radius=0.45, label={}, #1}%
+  \draw[/cp/object/pulley] \cpPulleyAt circle[radius=\cpPulleyRadius];
+  \filldraw[black] \cpPulleyAt circle[radius=1pt];
+  \cp@setifnotempty{%
+    \node[/cp/label, above] at ($\cpPulleyAt + (0,\cpPulleyRadius)$) {\cpPulleyLabel};
+  }{\cpPulleyLabel}
+}
+
+\pgfkeys{
+  /cp/string/.is family,
+  /cp/string,
+  from/.store in=\cpStringFrom,
+  from={(0,0)},
+  to/.store in=\cpStringTo,
+  to={(1,0)},
+  label/.store in=\cpStringLabel,
+  label={},
+  label position/.store in=\cpStringLabelPosition,
+  label position=midway,
+}
+
+\NewDocumentCommand{\cpStringSegment}{O{}}{%
+  \pgfkeys{/cp/string, from={(0,0)}, to={(1,0)}, label={}, label position=midway, #1}%
+  \draw[/cp/object/string] \cpStringFrom -- \cpStringTo;
+  \cp@setifnotempty{%
+    \path \cpStringFrom -- \cpStringTo node[/cp/label, \cpStringLabelPosition, above] {\cpStringLabel};
+  }{\cpStringLabel}
+}
+
+\pgfkeys{
+  /cp/spring/.is family,
+  /cp/spring,
+  from/.store in=\cpSpringFrom,
+  from={(0,0)},
+  to/.store in=\cpSpringTo,
+  to={(3,0)},
+  turns/.store in=\cpSpringTurns,
+  turns=7,
+  amplitude/.store in=\cpSpringAmplitude,
+  amplitude=2.5pt,
+  label/.store in=\cpSpringLabel,
+  label={},
+}
+
+\NewDocumentCommand{\cpSpring}{O{}}{%
+  \pgfkeys{/cp/spring, from={(0,0)}, to={(3,0)}, turns=7, amplitude=2.5pt, label={}, #1}%
+  \draw[/cp/object/spring, decorate, decoration={zigzag, segment length=7pt, amplitude=\cpSpringAmplitude}] \cpSpringFrom -- \cpSpringTo;
+  \cp@setifnotempty{%
+    \path \cpSpringFrom -- \cpSpringTo node[/cp/label, midway, above] {\cpSpringLabel};
+  }{\cpSpringLabel}
+}
+
+\pgfkeys{
+  /cp/incline/.is family,
+  /cp/incline,
+  origin/.store in=\cpInclineOrigin,
+  origin={(0,0)},
+  length/.store in=\cpInclineLength,
+  length=5,
+  angle/.store in=\cpInclineAngle,
+  angle=30,
+  show angle/.store in=\cpInclineShowAngle,
+  show angle=true,
+  angle label/.store in=\cpInclineAngleLabel,
+  angle label={$\theta$},
+}
+
+\NewDocumentCommand{\cpIncline}{O{}}{%
+  \pgfkeys{/cp/incline, origin={(0,0)}, length=5, angle=30, show angle=true, angle label={$\theta$}, #1}%
+  \path \cpInclineOrigin coordinate (cpInclineO);
+  \draw[/cp/object/ground] (cpInclineO) -- ++(\cpInclineLength,0);
+  \draw[/cp/object/ground] (cpInclineO) -- ++({\cpInclineLength*cos(\cpInclineAngle)},{\cpInclineLength*sin(\cpInclineAngle)});
+  \cp@iftrue{\cpInclineShowAngle}{%
+    \path ($(cpInclineO)+(1,0)$) coordinate (cpInclineArcStart);
+    \path ($(cpInclineO)+({1.05*cos(0.42*\cpInclineAngle)+0.10},{0.60*sin(0.42*\cpInclineAngle)+0.03})$) coordinate (cpInclineAngleLabelPos);
+    \draw[/cp/guide] (cpInclineArcStart) arc[start angle=0,end angle=\cpInclineAngle,radius=1];
+    \node[/cp/label] at (cpInclineAngleLabelPos) {\cpInclineAngleLabel};
+  }{}
+}
+
+\pgfkeys{
+  /cp/force/.is family,
+  /cp/force,
+  from/.store in=\cpForceFrom,
+  from={(0,0)},
+  direction/.store in=\cpForceDirection,
+  direction=0,
+  length/.store in=\cpForceLength,
+  length=1.8,
+  label/.store in=\cpForceLabel,
+  label={},
+  label position/.store in=\cpForceLabelPosition,
+  label position=0.5,
+  label pos/.store in=\cpForceLabelPosition,  % alias
+  label offset/.store in=\cpForceLabelOffset,
+  label offset=10pt,
+  label distance/.store in=\cpForceLabelOffset,  % alias
+  label side/.store in=\cpForceLabelSide,
+  label side=auto,
+  style/.store in=\cpForceStyle,
+  style=/cp/vector/force,
+}
+
+\NewDocumentCommand{\cpForceArrow}{O{}}{%
+  \pgfkeys{/cp/force, from={(0,0)}, direction=0, length=1.8, label={}, label position=0.5, label offset=10pt, label side=auto, style=/cp/vector/force, #1}%
+  \path \cpForceFrom -- ++(\cpForceDirection:\cpForceLength) coordinate (cpForceEnd);
+  \pgfmathsetmacro{\cpForceLabelPos}{\cpForceLabelPosition}
+  \path \cpForceFrom -- (cpForceEnd) coordinate[pos=\cpForceLabelPos] (cpForceLabelAnchor);
+  \edef\cpForceLabelSideValue{\cpForceLabelSide}%
+  \def\cp@auto{auto}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \ifx\cpForceLabelSideValue\cp@auto
+    \pgfmathsetmacro{\cpForceLabelAngle}{\cpForceDirection + 90}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{4*abs(sin(\cpForceDirection))}
+  \else\ifx\cpForceLabelSideValue\cp@cw
+    \pgfmathsetmacro{\cpForceLabelAngle}{\cpForceDirection - 90}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{0}
+  \else\ifx\cpForceLabelSideValue\cp@ccw
+    \pgfmathsetmacro{\cpForceLabelAngle}{\cpForceDirection + 90}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{0}
+  \else\ifx\cpForceLabelSideValue\cp@above
+    \pgfmathsetmacro{\cpForceLabelAngle}{90}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{0}
+  \else\ifx\cpForceLabelSideValue\cp@below
+    \pgfmathsetmacro{\cpForceLabelAngle}{-90}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{0}
+  \else\ifx\cpForceLabelSideValue\cp@left
+    \pgfmathsetmacro{\cpForceLabelAngle}{180}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{0}
+  \else\ifx\cpForceLabelSideValue\cp@right
+    \pgfmathsetmacro{\cpForceLabelAngle}{0}
+    \pgfmathsetmacro{\cpForceLabelOffsetFactor}{0}
+  \fi\fi\fi\fi\fi\fi\fi
+  \pgfmathsetlengthmacro{\cpForceLabelOffsetLen}{\cpForceLabelOffset + \cpForceLabelOffsetFactor pt}
+  \draw[\cpForceStyle] \cpForceFrom -- (cpForceEnd);
+  \node[/cp/label, inner sep=0.8pt] at ($(cpForceLabelAnchor)+(\cpForceLabelAngle:\cpForceLabelOffsetLen)$) {\cpForceLabel};
+}
+
+\pgfkeys{
+  /cp/ground/.is family,
+  /cp/ground,
+  from/.store in=\cpGroundFrom,
+  from={(0,0)},
+  to/.store in=\cpGroundTo,
+  to={(4,0)},
+}
+
+\NewDocumentCommand{\cpGroundLine}{O{}}{%
+  \pgfkeys{/cp/ground, from={(0,0)}, to={(4,0)}, #1}%
+  \draw[/cp/object/ground] \cpGroundFrom -- \cpGroundTo;
+}

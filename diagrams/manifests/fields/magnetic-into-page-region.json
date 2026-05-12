@@ -1,0 +1,21 @@
+{
+  "manifest_version": "1.0",
+  "id": "fields.magnetic-into-page-region",
+  "family": "fields",
+  "template": "cpFieldCrossRegion",
+  "engine": "tikz",
+  "title": "Magnetic into-page region",
+  "description": "Rectangular region of magnetic field into the page.",
+  "parameters": {
+    "width": 4,
+    "height": 3,
+    "rows": 4,
+    "cols": 5,
+    "boundary label": "into page"
+  },
+  "export": {
+    "basename": "magnetic-into-page-region",
+    "formats": ["pdf"],
+    "copy_to_assets": false
+  }
+}

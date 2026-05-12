@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+
+\begin{document}
+\section*{Mechanics Systems}
+
+\begin{tabular}{cc}
+\cpBlockOnFloor[show friction=true] &
+\cpBlockOnSlope[angle=32, show friction=true, show component axes=true] \\
+\cpTwoMassPulleySystem[left mass label={$2m$}, right mass label={$m$}] &
+\cpFreeBodyDiagramBlock[show friction=true, show tension=true] \\
+\end{tabular}
+
+\end{document}

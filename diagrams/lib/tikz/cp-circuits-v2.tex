@@ -1,0 +1,682 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cp-circuits-v2}[2026/05/12 Canonical Physics circuits v2]
+
+\RequirePackage{tikz}
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing}
+
+\makeatletter
+
+\providecommand{\cpLineWidth}{0.45pt}
+\providecommand{\cpLabelFont}{\small}
+\newcommand{\cpCircuitVTwoIfNotEmpty}[2]{%
+  \if\relax\detokenize{#2}\relax
+  \else
+    #1%
+  \fi
+}
+
+\tikzset{
+  /cp/label/.style={
+    font=\cpLabelFont,
+    inner sep=1.5pt,
+    fill=white,
+    text=black,
+  },
+  /cp/circuit/v2/wire/.style={
+    draw=black,
+    line width=\cpCircuitVTwoWireWidth,
+  },
+  /cp/circuit/v2/node/.style={
+    draw=black,
+    fill=black,
+    circle,
+    inner sep=0pt,
+    minimum size=\cpCircuitVTwoNodeSize,
+  },
+  /cp/circuit/v2/resistor/.style={
+    draw=black,
+    fill=white,
+    line width=\cpCircuitVTwoWireWidth,
+  },
+  /cp/circuit/v2/battery/.style={
+    draw=black,
+    line width=\cpCircuitVTwoWireWidth,
+  },
+  /cp/circuit/v2/current/.style={
+    draw=blue!70!black,
+    line width=\cpCircuitVTwoWireWidth,
+    -{Latex[length=3mm,width=1.8mm]},
+  },
+  /cp/circuit/v2/component label/.style={
+    /cp/label,
+  },
+  /cp/circuit/v2/node label/.style={
+    /cp/label,
+  },
+  /cp/circuit/v2/current label/.style={
+    /cp/label,
+    text=blue!70!black,
+  },
+}
+
+\pgfkeys{
+  /cp/circuit/v2/.is family,
+  /cp/circuit/v2,
+  wire width/.store in=\cpCircuitVTwoWireWidth,
+  wire width=\cpLineWidth,
+  node size/.store in=\cpCircuitVTwoNodeSize,
+  node size=2.5pt,
+  resistor width/.store in=\cpCircuitVTwoResistorWidth,
+  resistor width=1.15cm,
+  resistor height/.store in=\cpCircuitVTwoResistorHeight,
+  resistor height=0.34cm,
+  resistor amplitude/.store in=\cpCircuitVTwoResistorAmplitude,
+  resistor amplitude=2.6pt,
+  resistor segment length/.store in=\cpCircuitVTwoResistorSegmentLength,
+  resistor segment length=4.5pt,
+  plate gap/.store in=\cpCircuitVTwoBatteryPlateGap,
+  plate gap=0.28cm,
+  long plate length/.store in=\cpCircuitVTwoBatteryLongPlateLength,
+  long plate length=0.8cm,
+  short plate length/.store in=\cpCircuitVTwoBatteryShortPlateLength,
+  short plate length=0.45cm,
+  polarity distance/.store in=\cpCircuitVTwoBatteryPolarityDistance,
+  polarity distance=3pt,
+  component label style/.style={/cp/circuit/v2/component label/.append style={#1}},
+  node label style/.style={/cp/circuit/v2/node label/.append style={#1}},
+}
+
+\newcommand{\cpCircuitVTwoDefaults}{%
+  \pgfkeys{/cp/circuit/v2,
+    wire width=\cpLineWidth,
+    node size=2.5pt,
+    resistor width=1.15cm,
+    resistor height=0.34cm,
+    resistor amplitude=2.6pt,
+    resistor segment length=4.5pt,
+    plate gap=0.28cm,
+    long plate length=0.8cm,
+    short plate length=0.45cm,
+    polarity distance=3pt}%
+}
+\cpCircuitVTwoDefaults
+
+\NewDocumentEnvironment{cpCircuitVTwoDiagram}{O{}}{%
+  \cpCircuitVTwoDefaults
+  \begin{tikzpicture}[x=1cm,y=1cm,#1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /cp/circuit/v2/node keys/.is family,
+  /cp/circuit/v2/node keys,
+  name/.store in=\cpCircuitVTwoNodeName,
+  name={},
+  at/.store in=\cpCircuitVTwoNodeAt,
+  at={(0,0)},
+  label/.store in=\cpCircuitVTwoNodeLabel,
+  label={},
+  label anchor/.store in=\cpCircuitVTwoNodeLabelAnchor,
+  label anchor=above,
+}
+
+\newcommand{\cpCircuitVTwoResolveNodeAnchor}{%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \edef\cp@anchor{\cpCircuitVTwoNodeLabelAnchor}%
+  \ifx\cp@anchor\cp@left
+    \def\cpCircuitVTwoNodeTikzAnchor{east}%
+  \else\ifx\cp@anchor\cp@right
+    \def\cpCircuitVTwoNodeTikzAnchor{west}%
+  \else\ifx\cp@anchor\cp@above
+    \def\cpCircuitVTwoNodeTikzAnchor{south}%
+  \else\ifx\cp@anchor\cp@below
+    \def\cpCircuitVTwoNodeTikzAnchor{north}%
+  \else
+    \edef\cpCircuitVTwoNodeTikzAnchor{\cpCircuitVTwoNodeLabelAnchor}%
+  \fi\fi\fi\fi
+}
+
+\NewDocumentCommand{\cpCircuitVTwoNode}{O{}}{%
+  \pgfkeys{/cp/circuit/v2/node keys,
+    name={}, at={(0,0)}, label={}, label anchor=above, #1}%
+  \path \cpCircuitVTwoNodeAt coordinate (\cpCircuitVTwoNodeName);
+  \filldraw[/cp/circuit/v2/node] \cpCircuitVTwoNodeAt circle[radius=\cpCircuitVTwoNodeSize];
+  \cpCircuitVTwoResolveNodeAnchor
+  \cpCircuitVTwoIfNotEmpty{%
+    \node[/cp/circuit/v2/node label, anchor=\cpCircuitVTwoNodeTikzAnchor]
+      at \cpCircuitVTwoNodeAt {\cpCircuitVTwoNodeLabel};
+  }{\cpCircuitVTwoNodeLabel}%
+}
+
+\pgfkeys{
+  /cp/circuit/v2/wire keys/.is family,
+  /cp/circuit/v2/wire keys,
+  from/.store in=\cpCircuitVTwoWireFrom,
+  from={},
+  to/.store in=\cpCircuitVTwoWireTo,
+  to={},
+}
+
+\NewDocumentCommand{\cpWireVTwoBetween}{O{}}{%
+  \pgfkeys{/cp/circuit/v2/wire keys, from={}, to={}, #1}%
+  \draw[/cp/circuit/v2/wire] (\cpCircuitVTwoWireFrom) -- (\cpCircuitVTwoWireTo);
+}
+
+\pgfkeys{
+  /cp/circuit/v2/resistor keys/.is family,
+  /cp/circuit/v2/resistor keys,
+  from/.store in=\cpCircuitVTwoResistorFrom,
+  from={},
+  to/.store in=\cpCircuitVTwoResistorTo,
+  to={},
+  label/.store in=\cpCircuitVTwoResistorLabel,
+  label={},
+  label side/.store in=\cpCircuitVTwoResistorLabelSide,
+  label side=auto,
+  label pos/.store in=\cpCircuitVTwoResistorLabelPos,
+  label pos=0.5,
+  label distance/.store in=\cpCircuitVTwoResistorLabelDistance,
+  label distance=9pt,
+  symbol/.store in=\cpCircuitVTwoResistorSymbol,
+  symbol=rectangle,
+}
+
+\newcommand{\cpCircuitVTwoResolveLabelAngle}{%
+  \def\cp@auto{auto}%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \edef\cp@side{\cpCircuitVTwoResistorLabelSide}%
+  \ifx\cp@side\cp@below
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{-90}%
+  \else\ifx\cp@side\cp@above
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{90}%
+  \else\ifx\cp@side\cp@left
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{180}%
+  \else\ifx\cp@side\cp@right
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{0}%
+  \else\ifx\cp@side\cp@cw
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{\cpCircuitVTwoResistorAngle-90}%
+  \else\ifx\cp@side\cp@ccw
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{\cpCircuitVTwoResistorAngle+90}%
+  \else
+    \pgfmathsetmacro{\cpCircuitVTwoLabelAngle}{\cpCircuitVTwoResistorAngle+90}%
+  \fi\fi\fi\fi\fi\fi
+}
+
+\NewDocumentCommand{\cpResistorVTwoBetween}{O{}}{%
+  \pgfkeys{/cp/circuit/v2/resistor keys,
+    from={}, to={}, label={}, label side=auto, label pos=0.5,
+    label distance=9pt, symbol=rectangle, #1}%
+  \path
+    (\cpCircuitVTwoResistorFrom) -- (\cpCircuitVTwoResistorTo)
+      coordinate[pos=0.5] (cpCircuitVTwoResistorMid)
+      coordinate[pos=\cpCircuitVTwoResistorLabelPos] (cpCircuitVTwoResistorLabelAnchor);
+  \pgfmathsetlengthmacro{\cpCircuitVTwoResistorHalfWidth}{0.5*\cpCircuitVTwoResistorWidth}%
+  \path
+    ($(cpCircuitVTwoResistorMid)!\cpCircuitVTwoResistorHalfWidth!(\cpCircuitVTwoResistorFrom)$)
+      coordinate (cpCircuitVTwoResistorStart)
+    ($(cpCircuitVTwoResistorMid)!\cpCircuitVTwoResistorHalfWidth!(\cpCircuitVTwoResistorTo)$)
+      coordinate (cpCircuitVTwoResistorEnd);
+  \path let \p1=(\cpCircuitVTwoResistorFrom), \p2=(\cpCircuitVTwoResistorTo) in
+    \pgfextra{%
+      \pgfmathsetmacro{\cp@angle}{atan2(\y2-\y1,\x2-\x1)}%
+      \xdef\cpCircuitVTwoResistorAngle{\cp@angle}%
+    };
+  \draw[/cp/circuit/v2/wire] (\cpCircuitVTwoResistorFrom) -- (cpCircuitVTwoResistorStart);
+  \def\cp@zigzag{zigzag}%
+  \edef\cp@symbol{\cpCircuitVTwoResistorSymbol}%
+  \ifx\cp@symbol\cp@zigzag
+    \draw[/cp/circuit/v2/resistor, fill=none, decorate,
+      decoration={zigzag,
+        segment length=\cpCircuitVTwoResistorSegmentLength,
+        amplitude=\cpCircuitVTwoResistorAmplitude}]
+      (cpCircuitVTwoResistorStart) -- (cpCircuitVTwoResistorEnd);
+  \else
+    \draw[/cp/circuit/v2/resistor]
+      ($(cpCircuitVTwoResistorStart)+(\cpCircuitVTwoResistorAngle+90:0.5*\cpCircuitVTwoResistorHeight)$) --
+      ($(cpCircuitVTwoResistorEnd)+(\cpCircuitVTwoResistorAngle+90:0.5*\cpCircuitVTwoResistorHeight)$) --
+      ($(cpCircuitVTwoResistorEnd)+(\cpCircuitVTwoResistorAngle-90:0.5*\cpCircuitVTwoResistorHeight)$) --
+      ($(cpCircuitVTwoResistorStart)+(\cpCircuitVTwoResistorAngle-90:0.5*\cpCircuitVTwoResistorHeight)$) -- cycle;
+  \fi
+  \draw[/cp/circuit/v2/wire] (cpCircuitVTwoResistorEnd) -- (\cpCircuitVTwoResistorTo);
+  \cpCircuitVTwoResolveLabelAngle
+  \cpCircuitVTwoIfNotEmpty{%
+    \node[/cp/circuit/v2/component label]
+      at ($(cpCircuitVTwoResistorLabelAnchor)+(\cpCircuitVTwoLabelAngle:\cpCircuitVTwoResistorLabelDistance)$)
+      {\cpCircuitVTwoResistorLabel};
+  }{\cpCircuitVTwoResistorLabel}%
+}
+
+\pgfkeys{
+  /cp/circuit/v2/battery keys/.is family,
+  /cp/circuit/v2/battery keys,
+  from/.store in=\cpCircuitVTwoBatteryFrom,
+  from={},
+  to/.store in=\cpCircuitVTwoBatteryTo,
+  to={},
+  label/.store in=\cpCircuitVTwoBatteryLabel,
+  label={},
+  label side/.store in=\cpCircuitVTwoBatteryLabelSide,
+  label side=auto,
+  label distance/.store in=\cpCircuitVTwoBatteryLabelDistance,
+  label distance=11pt,
+  plus side/.store in=\cpCircuitVTwoBatteryPlusSide,
+  plus side=from,
+  show polarity/.store in=\cpCircuitVTwoBatteryShowPolarity,
+  show polarity=true,
+  polarity distance/.store in=\cpCircuitVTwoBatteryPolarityDistance,
+  plate gap/.store in=\cpCircuitVTwoBatteryPlateGap,
+  long plate length/.store in=\cpCircuitVTwoBatteryLongPlateLength,
+  short plate length/.store in=\cpCircuitVTwoBatteryShortPlateLength,
+}
+
+\newcommand{\cpCircuitVTwoResolveBatteryLabelAngle}{%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \edef\cp@side{\cpCircuitVTwoBatteryLabelSide}%
+  \ifx\cp@side\cp@below
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{-90}%
+  \else\ifx\cp@side\cp@above
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{90}%
+  \else\ifx\cp@side\cp@left
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{180}%
+  \else\ifx\cp@side\cp@right
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{0}%
+  \else\ifx\cp@side\cp@cw
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{\cpCircuitVTwoBatteryAngle-90}%
+  \else\ifx\cp@side\cp@ccw
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{\cpCircuitVTwoBatteryAngle+90}%
+  \else
+    \pgfmathsetmacro{\cpCircuitVTwoBatteryLabelAngle}{\cpCircuitVTwoBatteryAngle+90}%
+  \fi\fi\fi\fi\fi\fi
+}
+
+\newcommand{\cpCircuitVTwoDrawBatteryPlate}[3]{%
+  \pgfmathsetlengthmacro{\cpCircuitVTwoBatteryHalfPlate}{0.5*#2}%
+  \draw[/cp/circuit/v2/battery]
+    ($(#1)+(\cpCircuitVTwoBatteryNormalAngle:\cpCircuitVTwoBatteryHalfPlate)$) --
+    ($(#1)+(\cpCircuitVTwoBatteryNormalAngle+180:\cpCircuitVTwoBatteryHalfPlate)$);
+  \coordinate (#3) at (#1);
+}
+
+\NewDocumentCommand{\cpBatteryVTwoBetween}{O{}}{%
+  \pgfkeys{/cp/circuit/v2/battery keys,
+    from={}, to={}, label={}, label side=auto, label distance=11pt,
+    plus side=from, show polarity=true, #1}%
+  \path
+    (\cpCircuitVTwoBatteryFrom) -- (\cpCircuitVTwoBatteryTo)
+      coordinate[pos=0.5] (cpCircuitVTwoBatteryMid);
+  \path let \p1=(\cpCircuitVTwoBatteryFrom), \p2=(\cpCircuitVTwoBatteryTo) in
+    \pgfextra{%
+      \pgfmathsetmacro{\cp@angle}{atan2(\y2-\y1,\x2-\x1)}%
+      \xdef\cpCircuitVTwoBatteryAngle{\cp@angle}%
+      \pgfmathsetmacro{\cp@normalangle}{\cp@angle+90}%
+      \xdef\cpCircuitVTwoBatteryNormalAngle{\cp@normalangle}%
+    };
+  \pgfmathsetlengthmacro{\cpCircuitVTwoBatteryHalfGap}{0.5*\cpCircuitVTwoBatteryPlateGap}%
+  \path
+    ($(cpCircuitVTwoBatteryMid)+(\cpCircuitVTwoBatteryAngle+180:\cpCircuitVTwoBatteryHalfGap)$)
+      coordinate (cpCircuitVTwoBatteryFromPlate)
+    ($(cpCircuitVTwoBatteryMid)+(\cpCircuitVTwoBatteryAngle:\cpCircuitVTwoBatteryHalfGap)$)
+      coordinate (cpCircuitVTwoBatteryToPlate);
+  \draw[/cp/circuit/v2/wire] (\cpCircuitVTwoBatteryFrom) -- (cpCircuitVTwoBatteryFromPlate);
+  \draw[/cp/circuit/v2/wire] (cpCircuitVTwoBatteryToPlate) -- (\cpCircuitVTwoBatteryTo);
+  \def\cp@from{from}%
+  \edef\cp@plusside{\cpCircuitVTwoBatteryPlusSide}%
+  \ifx\cp@plusside\cp@from
+    \cpCircuitVTwoDrawBatteryPlate{cpCircuitVTwoBatteryFromPlate}{\cpCircuitVTwoBatteryLongPlateLength}{cpCircuitVTwoBatteryPlusPlate}%
+    \cpCircuitVTwoDrawBatteryPlate{cpCircuitVTwoBatteryToPlate}{\cpCircuitVTwoBatteryShortPlateLength}{cpCircuitVTwoBatteryMinusPlate}%
+    \pgfmathsetlengthmacro{\cpCircuitVTwoBatteryPlusOffset}{0.5*\cpCircuitVTwoBatteryLongPlateLength+\cpCircuitVTwoBatteryPolarityDistance}%
+    \pgfmathsetlengthmacro{\cpCircuitVTwoBatteryMinusOffset}{0.5*\cpCircuitVTwoBatteryShortPlateLength+\cpCircuitVTwoBatteryPolarityDistance}%
+  \else
+    \cpCircuitVTwoDrawBatteryPlate{cpCircuitVTwoBatteryFromPlate}{\cpCircuitVTwoBatteryShortPlateLength}{cpCircuitVTwoBatteryMinusPlate}%
+    \cpCircuitVTwoDrawBatteryPlate{cpCircuitVTwoBatteryToPlate}{\cpCircuitVTwoBatteryLongPlateLength}{cpCircuitVTwoBatteryPlusPlate}%
+    \pgfmathsetlengthmacro{\cpCircuitVTwoBatteryPlusOffset}{0.5*\cpCircuitVTwoBatteryLongPlateLength+\cpCircuitVTwoBatteryPolarityDistance}%
+    \pgfmathsetlengthmacro{\cpCircuitVTwoBatteryMinusOffset}{0.5*\cpCircuitVTwoBatteryShortPlateLength+\cpCircuitVTwoBatteryPolarityDistance}%
+  \fi
+  \def\cp@true{true}%
+  \edef\cp@showpolarity{\cpCircuitVTwoBatteryShowPolarity}%
+  \ifx\cp@showpolarity\cp@true
+    \node[/cp/circuit/v2/component label]
+      at ($(cpCircuitVTwoBatteryPlusPlate)+(\cpCircuitVTwoBatteryNormalAngle:\cpCircuitVTwoBatteryPlusOffset)$) {$+$};
+    \node[/cp/circuit/v2/component label]
+      at ($(cpCircuitVTwoBatteryMinusPlate)+(\cpCircuitVTwoBatteryNormalAngle:\cpCircuitVTwoBatteryMinusOffset)$) {$-$};
+  \fi
+  \cpCircuitVTwoResolveBatteryLabelAngle
+  \cpCircuitVTwoIfNotEmpty{%
+    \node[/cp/circuit/v2/component label]
+      at ($(cpCircuitVTwoBatteryMid)+(\cpCircuitVTwoBatteryLabelAngle:\cpCircuitVTwoBatteryLabelDistance)$)
+      {\cpCircuitVTwoBatteryLabel};
+  }{\cpCircuitVTwoBatteryLabel}%
+}
+
+\pgfkeys{
+  /cp/circuit/v2/current keys/.is family,
+  /cp/circuit/v2/current keys,
+  from/.store in=\cpCircuitVTwoCurrentFrom,
+  from={},
+  to/.store in=\cpCircuitVTwoCurrentTo,
+  to={},
+  label/.store in=\cpCircuitVTwoCurrentLabel,
+  label={},
+  direction/.store in=\cpCircuitVTwoCurrentDirection,
+  direction=from-to,
+  side/.store in=\cpCircuitVTwoCurrentSide,
+  side=ccw,
+  offset/.store in=\cpCircuitVTwoCurrentOffset,
+  offset=9pt,
+  start pos/.store in=\cpCircuitVTwoCurrentStartPos,
+  start pos=0.25,
+  end pos/.store in=\cpCircuitVTwoCurrentEndPos,
+  end pos=0.65,
+  label pos/.store in=\cpCircuitVTwoCurrentLabelPos,
+  label pos=0.55,
+  label side/.store in=\cpCircuitVTwoCurrentLabelSide,
+  label side=auto,
+  label distance/.store in=\cpCircuitVTwoCurrentLabelDistance,
+  label distance=13pt,
+}
+
+\newcommand{\cpCircuitVTwoResolveCurrentOffsetAngle}{%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \edef\cp@side{\cpCircuitVTwoCurrentSide}%
+  \ifx\cp@side\cp@below
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentOffsetAngle}{-90}%
+  \else\ifx\cp@side\cp@above
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentOffsetAngle}{90}%
+  \else\ifx\cp@side\cp@left
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentOffsetAngle}{180}%
+  \else\ifx\cp@side\cp@right
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentOffsetAngle}{0}%
+  \else\ifx\cp@side\cp@cw
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentOffsetAngle}{\cpCircuitVTwoCurrentAngle-90}%
+  \else
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentOffsetAngle}{\cpCircuitVTwoCurrentAngle+90}%
+  \fi\fi\fi\fi\fi
+}
+
+\newcommand{\cpCircuitVTwoResolveCurrentLabelAngle}{%
+  \def\cp@auto{auto}%
+  \def\cp@outside{outside}%
+  \def\cp@inside{inside}%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \edef\cp@side{\cpCircuitVTwoCurrentLabelSide}%
+  \ifx\cp@side\cp@below
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{-90}%
+  \else\ifx\cp@side\cp@above
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{90}%
+  \else\ifx\cp@side\cp@left
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{180}%
+  \else\ifx\cp@side\cp@right
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{0}%
+  \else\ifx\cp@side\cp@cw
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{\cpCircuitVTwoCurrentAngle-90}%
+  \else\ifx\cp@side\cp@ccw
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{\cpCircuitVTwoCurrentAngle+90}%
+  \else\ifx\cp@side\cp@inside
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{\cpCircuitVTwoCurrentOffsetAngle+180}%
+  \else
+    \pgfmathsetmacro{\cpCircuitVTwoCurrentLabelAngle}{\cpCircuitVTwoCurrentOffsetAngle}%
+  \fi\fi\fi\fi\fi\fi\fi
+}
+
+\NewDocumentCommand{\cpCurrentVTwoAlong}{O{}}{%
+  \pgfkeys{/cp/circuit/v2/current keys,
+    from={}, to={}, label={}, direction=from-to, side=ccw, offset=9pt,
+    start pos=0.25, end pos=0.65, label pos=0.55,
+    label side=auto, label distance=13pt, #1}%
+  \path let \p1=(\cpCircuitVTwoCurrentFrom), \p2=(\cpCircuitVTwoCurrentTo) in
+    \pgfextra{%
+      \pgfmathsetmacro{\cp@angle}{atan2(\y2-\y1,\x2-\x1)}%
+      \xdef\cpCircuitVTwoCurrentAngle{\cp@angle}%
+    };
+  \cpCircuitVTwoResolveCurrentOffsetAngle
+  \path
+    (\cpCircuitVTwoCurrentFrom) -- (\cpCircuitVTwoCurrentTo)
+      coordinate[pos=\cpCircuitVTwoCurrentStartPos] (cpCircuitVTwoCurrentStartBase)
+      coordinate[pos=\cpCircuitVTwoCurrentEndPos] (cpCircuitVTwoCurrentEndBase)
+      coordinate[pos=\cpCircuitVTwoCurrentLabelPos] (cpCircuitVTwoCurrentLabelBase);
+  \path
+    ($(cpCircuitVTwoCurrentStartBase)+(\cpCircuitVTwoCurrentOffsetAngle:\cpCircuitVTwoCurrentOffset)$)
+      coordinate (cpCircuitVTwoCurrentStart)
+    ($(cpCircuitVTwoCurrentEndBase)+(\cpCircuitVTwoCurrentOffsetAngle:\cpCircuitVTwoCurrentOffset)$)
+      coordinate (cpCircuitVTwoCurrentEnd)
+    ($(cpCircuitVTwoCurrentLabelBase)+(\cpCircuitVTwoCurrentOffsetAngle:\cpCircuitVTwoCurrentOffset)$)
+      coordinate (cpCircuitVTwoCurrentLabelAnchor);
+  \def\cp@tofrom{to-from}%
+  \edef\cp@direction{\cpCircuitVTwoCurrentDirection}%
+  \ifx\cp@direction\cp@tofrom
+    \draw[/cp/circuit/v2/current] (cpCircuitVTwoCurrentEnd) -- (cpCircuitVTwoCurrentStart);
+  \else
+    \draw[/cp/circuit/v2/current] (cpCircuitVTwoCurrentStart) -- (cpCircuitVTwoCurrentEnd);
+  \fi
+  \cpCircuitVTwoResolveCurrentLabelAngle
+  \cpCircuitVTwoIfNotEmpty{%
+    \node[/cp/circuit/v2/current label]
+      at ($(cpCircuitVTwoCurrentLabelAnchor)+(\cpCircuitVTwoCurrentLabelAngle:\cpCircuitVTwoCurrentLabelDistance)$)
+      {\cpCircuitVTwoCurrentLabel};
+  }{\cpCircuitVTwoCurrentLabel}%
+}
+
+\pgfkeys{
+  /cp/circuit/v2/corner current keys/.is family,
+  /cp/circuit/v2/corner current keys,
+  from/.store in=\cpCircuitVTwoCornerCurrentFrom,
+  from={},
+  corner/.store in=\cpCircuitVTwoCornerCurrentCorner,
+  corner={},
+  to/.store in=\cpCircuitVTwoCornerCurrentTo,
+  to={},
+  label/.store in=\cpCircuitVTwoCornerCurrentLabel,
+  label={},
+  direction/.store in=\cpCircuitVTwoCornerCurrentDirection,
+  direction=from-corner-to,
+  side/.store in=\cpCircuitVTwoCornerCurrentSide,
+  side=outside,
+  offset/.store in=\cpCircuitVTwoCornerCurrentOffset,
+  offset=9pt,
+  start distance/.store in=\cpCircuitVTwoCornerCurrentStartDistance,
+  start distance=0.35cm,
+  end distance/.store in=\cpCircuitVTwoCornerCurrentEndDistance,
+  end distance=0.35cm,
+  corner radius/.store in=\cpCircuitVTwoCornerCurrentRadius,
+  corner radius=8pt,
+  label pos/.store in=\cpCircuitVTwoCornerCurrentLabelPos,
+  label pos=0.55,
+  label side/.store in=\cpCircuitVTwoCornerCurrentLabelSide,
+  label side=auto,
+  label distance/.store in=\cpCircuitVTwoCornerCurrentLabelDistance,
+  label distance=13pt,
+}
+
+\newcommand{\cpCircuitVTwoResolveCornerCurrentSide}{%
+  \def\cp@inside{inside}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \edef\cp@side{\cpCircuitVTwoCornerCurrentSide}%
+  \ifx\cp@side\cp@cw
+    \def\cpCircuitVTwoCornerCurrentResolvedSide{cw}%
+  \else\ifx\cp@side\cp@ccw
+    \def\cpCircuitVTwoCornerCurrentResolvedSide{ccw}%
+  \else\ifx\cp@side\cp@inside
+    \ifnum\cpCircuitVTwoCornerCurrentLeftTurn=1
+      \def\cpCircuitVTwoCornerCurrentResolvedSide{ccw}%
+    \else
+      \def\cpCircuitVTwoCornerCurrentResolvedSide{cw}%
+    \fi
+  \else
+    \ifnum\cpCircuitVTwoCornerCurrentLeftTurn=1
+      \def\cpCircuitVTwoCornerCurrentResolvedSide{cw}%
+    \else
+      \def\cpCircuitVTwoCornerCurrentResolvedSide{ccw}%
+    \fi
+  \fi\fi\fi
+}
+
+\newcommand{\cpCircuitVTwoSetCornerCurrentAngles}{%
+  \def\cp@cw{cw}%
+  \edef\cp@side{\cpCircuitVTwoCornerCurrentResolvedSide}%
+  \ifx\cp@side\cp@cw
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentNormalOneAngle}{\cpCircuitVTwoCornerCurrentAngleOne-90}%
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentNormalTwoAngle}{\cpCircuitVTwoCornerCurrentAngleTwo-90}%
+  \else
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentNormalOneAngle}{\cpCircuitVTwoCornerCurrentAngleOne+90}%
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentNormalTwoAngle}{\cpCircuitVTwoCornerCurrentAngleTwo+90}%
+  \fi
+  \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentSideLabelAngle}{0.5*(\cpCircuitVTwoCornerCurrentNormalOneAngle+\cpCircuitVTwoCornerCurrentNormalTwoAngle)}%
+}
+
+\newcommand{\cpCircuitVTwoResolveCornerCurrentLabelSide}{%
+  \def\cp@outside{outside}%
+  \def\cp@inside{inside}%
+  \def\cp@cw{cw}%
+  \def\cp@ccw{ccw}%
+  \edef\cp@side{\cpCircuitVTwoCornerCurrentLabelSide}%
+  \edef\cpCircuitVTwoCornerCurrentLabelResolvedSide{\cpCircuitVTwoCornerCurrentResolvedSide}%
+  \ifx\cp@side\cp@cw
+    \def\cpCircuitVTwoCornerCurrentLabelResolvedSide{cw}%
+  \else\ifx\cp@side\cp@ccw
+    \def\cpCircuitVTwoCornerCurrentLabelResolvedSide{ccw}%
+  \else\ifx\cp@side\cp@inside
+    \ifnum\cpCircuitVTwoCornerCurrentLeftTurn=1
+      \def\cpCircuitVTwoCornerCurrentLabelResolvedSide{ccw}%
+    \else
+      \def\cpCircuitVTwoCornerCurrentLabelResolvedSide{cw}%
+    \fi
+  \else\ifx\cp@side\cp@outside
+    \ifnum\cpCircuitVTwoCornerCurrentLeftTurn=1
+      \def\cpCircuitVTwoCornerCurrentLabelResolvedSide{cw}%
+    \else
+      \def\cpCircuitVTwoCornerCurrentLabelResolvedSide{ccw}%
+    \fi
+  \fi\fi\fi\fi
+}
+
+\newcommand{\cpCircuitVTwoResolveCornerCurrentLabelAngle}{%
+  \def\cp@above{above}%
+  \def\cp@below{below}%
+  \def\cp@left{left}%
+  \def\cp@right{right}%
+  \edef\cp@side{\cpCircuitVTwoCornerCurrentLabelSide}%
+  \ifx\cp@side\cp@below
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentLabelAngle}{-90}%
+  \else\ifx\cp@side\cp@above
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentLabelAngle}{90}%
+  \else\ifx\cp@side\cp@left
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentLabelAngle}{180}%
+  \else\ifx\cp@side\cp@right
+    \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentLabelAngle}{0}%
+  \else
+    \cpCircuitVTwoResolveCornerCurrentLabelSide
+    \edef\cp@arrowside{\cpCircuitVTwoCornerCurrentResolvedSide}%
+    \edef\cp@labelside{\cpCircuitVTwoCornerCurrentLabelResolvedSide}%
+    \ifx\cp@arrowside\cp@labelside
+      \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentLabelAngle}{\cpCircuitVTwoCornerCurrentSideLabelAngle}%
+    \else
+      \pgfmathsetmacro{\cpCircuitVTwoCornerCurrentLabelAngle}{\cpCircuitVTwoCornerCurrentSideLabelAngle+180}%
+    \fi
+  \fi\fi\fi\fi
+}
+
+\NewDocumentCommand{\cpCurrentVTwoAroundCorner}{O{}}{%
+  \pgfkeys{/cp/circuit/v2/corner current keys,
+    from={}, corner={}, to={}, label={}, direction=from-corner-to,
+    side=outside, offset=9pt, start distance=0.35cm, end distance=0.35cm,
+    corner radius=8pt, label pos=0.55, label side=auto, label distance=13pt, #1}%
+  \path let
+    \p1=(\cpCircuitVTwoCornerCurrentFrom),
+    \p2=(\cpCircuitVTwoCornerCurrentCorner),
+    \p3=(\cpCircuitVTwoCornerCurrentTo)
+  in
+    \pgfextra{%
+      \pgfmathsetmacro{\cp@angleone}{atan2(\y2-\y1,\x2-\x1)}%
+      \pgfmathsetmacro{\cp@angletwo}{atan2(\y3-\y2,\x3-\x2)}%
+      \pgfmathsetmacro{\cp@cross}{(\x2-\x1)*(\y3-\y2)-(\y2-\y1)*(\x3-\x2)}%
+      \pgfmathtruncatemacro{\cp@leftturn}{ifthenelse(\cp@cross>0,1,0)}%
+      \xdef\cpCircuitVTwoCornerCurrentAngleOne{\cp@angleone}%
+      \xdef\cpCircuitVTwoCornerCurrentAngleTwo{\cp@angletwo}%
+      \xdef\cpCircuitVTwoCornerCurrentLeftTurn{\cp@leftturn}%
+    };
+  \cpCircuitVTwoResolveCornerCurrentSide
+  \cpCircuitVTwoSetCornerCurrentAngles
+  \path
+    ($(\cpCircuitVTwoCornerCurrentCorner)!\cpCircuitVTwoCornerCurrentStartDistance!(\cpCircuitVTwoCornerCurrentFrom)$)
+      coordinate (cpCircuitVTwoCornerCurrentStartBase)
+    ($(\cpCircuitVTwoCornerCurrentCorner)!\cpCircuitVTwoCornerCurrentEndDistance!(\cpCircuitVTwoCornerCurrentTo)$)
+      coordinate (cpCircuitVTwoCornerCurrentEndBase);
+  \path
+    ($(cpCircuitVTwoCornerCurrentStartBase)+(\cpCircuitVTwoCornerCurrentNormalOneAngle:\cpCircuitVTwoCornerCurrentOffset)$)
+      coordinate (cpCircuitVTwoCornerCurrentStart)
+    ($(\cpCircuitVTwoCornerCurrentCorner)+(\cpCircuitVTwoCornerCurrentNormalOneAngle:\cpCircuitVTwoCornerCurrentOffset)+(\cpCircuitVTwoCornerCurrentNormalTwoAngle:\cpCircuitVTwoCornerCurrentOffset)$)
+      coordinate (cpCircuitVTwoCornerCurrentCorner)
+    ($(cpCircuitVTwoCornerCurrentEndBase)+(\cpCircuitVTwoCornerCurrentNormalTwoAngle:\cpCircuitVTwoCornerCurrentOffset)$)
+      coordinate (cpCircuitVTwoCornerCurrentEnd)
+    ($(cpCircuitVTwoCornerCurrentStart)!\cpCircuitVTwoCornerCurrentLabelPos!(cpCircuitVTwoCornerCurrentEnd)$)
+      coordinate (cpCircuitVTwoCornerCurrentLabelAnchor);
+  \def\cp@reverse{to-corner-from}%
+  \edef\cp@direction{\cpCircuitVTwoCornerCurrentDirection}%
+  \ifx\cp@direction\cp@reverse
+    \draw[/cp/circuit/v2/current, rounded corners=\cpCircuitVTwoCornerCurrentRadius]
+      (cpCircuitVTwoCornerCurrentEnd) -- (cpCircuitVTwoCornerCurrentCorner) -- (cpCircuitVTwoCornerCurrentStart);
+  \else
+    \draw[/cp/circuit/v2/current, rounded corners=\cpCircuitVTwoCornerCurrentRadius]
+      (cpCircuitVTwoCornerCurrentStart) -- (cpCircuitVTwoCornerCurrentCorner) -- (cpCircuitVTwoCornerCurrentEnd);
+  \fi
+  \cpCircuitVTwoResolveCornerCurrentLabelAngle
+  \cpCircuitVTwoIfNotEmpty{%
+    \node[/cp/circuit/v2/current label]
+      at ($(cpCircuitVTwoCornerCurrentLabelAnchor)+(\cpCircuitVTwoCornerCurrentLabelAngle:\cpCircuitVTwoCornerCurrentLabelDistance)$)
+      {\cpCircuitVTwoCornerCurrentLabel};
+  }{\cpCircuitVTwoCornerCurrentLabel}%
+}
+
+\ifcsname cpCircuitDiagram\endcsname\else
+  \NewDocumentEnvironment{cpCircuitDiagram}{O{}}{%
+    \begin{cpCircuitVTwoDiagram}[#1]%
+  }{%
+    \end{cpCircuitVTwoDiagram}%
+  }
+\fi
+
+\ifcsname cpCircuitNode\endcsname\else
+  \NewDocumentCommand{\cpCircuitNode}{O{}}{\cpCircuitVTwoNode[#1]}%
+\fi
+
+\ifcsname cpWireBetween\endcsname\else
+  \NewDocumentCommand{\cpWireBetween}{O{}}{\cpWireVTwoBetween[#1]}%
+\fi
+
+\ifcsname cpResistorBetween\endcsname\else
+  \NewDocumentCommand{\cpResistorBetween}{O{}}{\cpResistorVTwoBetween[#1]}%
+\fi
+
+\ifcsname cpBatteryBetween\endcsname\else
+  \NewDocumentCommand{\cpBatteryBetween}{O{}}{\cpBatteryVTwoBetween[#1]}%
+\fi
+
+\makeatother
+
+\endinput

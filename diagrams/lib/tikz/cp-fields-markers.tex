@@ -1,0 +1,60 @@
+\pgfkeys{
+  /cp/fieldregion/.is family,
+  /cp/fieldregion,
+  origin/.store in=\cpFieldOrigin,
+  origin={(0,0)},
+  width/.store in=\cpFieldWidth,
+  width=4,
+  height/.store in=\cpFieldHeight,
+  height=3,
+  rows/.store in=\cpFieldRows,
+  rows=4,
+  cols/.store in=\cpFieldCols,
+  cols=5,
+  boundary/.store in=\cpFieldBoundary,
+  boundary=true,
+  boundary label/.store in=\cpFieldBoundaryLabel,
+  boundary label={},
+  marker scale/.store in=\cpFieldMarkerScale,
+  marker scale=1.0,
+  marker type/.store in=\cpFieldMarkerType,
+  marker type=dot,
+}
+
+\newcommand{\cp@field@drawmarker}[1]{%
+  \edef\cp@markertype{\cpFieldMarkerType}%
+  \def\cp@dot{dot}%
+  \ifx\cp@markertype\cp@dot
+    \filldraw[/cp/field/dot] (#1) circle[radius={1.5pt*\cpFieldMarkerScale}];
+  \else
+    \draw[/cp/field/cross] ($(#1)+(-0.10,-0.10)$) -- ($(#1)+(0.10,0.10)$);
+    \draw[/cp/field/cross] ($(#1)+(-0.10,0.10)$) -- ($(#1)+(0.10,-0.10)$);
+  \fi
+}
+
+\NewDocumentCommand{\cpFieldMarkerRegion}{O{}}{%
+  \pgfkeys{/cp/fieldregion, origin={(0,0)}, width=4, height=3, rows=4, cols=5, boundary=true, boundary label={}, marker scale=1.0, marker type=dot, #1}%
+  \path \cpFieldOrigin coordinate (cpFieldOriginCoord);
+  \cp@iftrue{\cpFieldBoundary}{%
+    \draw[/cp/base] (cpFieldOriginCoord) rectangle ++(\cpFieldWidth,\cpFieldHeight);
+    \cp@setifnotempty{%
+      \node[/cp/label, above] at ($(cpFieldOriginCoord)+({0.5*\cpFieldWidth},\cpFieldHeight)$) {\cpFieldBoundaryLabel};
+    }{\cpFieldBoundaryLabel}
+  }{}
+  \pgfmathsetmacro{\cpFieldDx}{\cpFieldWidth/(\cpFieldCols+1)}
+  \pgfmathsetmacro{\cpFieldDy}{\cpFieldHeight/(\cpFieldRows+1)}
+  \foreach \r in {1,...,\cpFieldRows} {
+    \foreach \c in {1,...,\cpFieldCols} {
+      \path ($(cpFieldOriginCoord)+(\c*\cpFieldDx,\r*\cpFieldDy)$) coordinate (cpFieldMarker);
+      \cp@field@drawmarker{cpFieldMarker}
+    }
+  }
+}
+
+\NewDocumentCommand{\cpFieldDotRegion}{O{}}{%
+  \cpFieldMarkerRegion[marker type=dot, #1]%
+}
+
+\NewDocumentCommand{\cpFieldCrossRegion}{O{}}{%
+  \cpFieldMarkerRegion[marker type=cross, #1]%
+}

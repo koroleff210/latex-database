@@ -1,0 +1,128 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+\input{tikz/cp-circuits-v2.tex}
+
+\begin{document}
+\section*{Canonical Physics Diagram Gallery V1}
+
+\subsection*{Mechanics}
+\begin{tabular}{cc}
+  \cpBlockOnFloor[show friction=true] &
+  \cpBlockOnSlope[angle=30, show friction=true] \\
+  \cpTwoMassPulleySystem[] &
+  \cpFreeBodyDiagramBlock[show friction=true, show tension=true] \\
+\end{tabular}
+
+\subsection*{Graphs}
+\begin{tabular}{cc}
+  \cpVelocityTimeGraph[
+    width=7.2cm,
+    height=5.4cm,
+    xmin=0, xmax=20,
+    ymin=0, ymax=30,
+    points={(0,30) (20,0)},
+    grid=major,
+    equal units=true
+  ] &
+  \cpSHMDisplacementTime[
+    width=7.2cm,
+    height=5.4cm,
+    amplitude=2,
+    period=4,
+    cycles=2,
+    grid=major
+  ] \\
+\end{tabular}
+
+\subsection*{Field Markers}
+\begin{center}
+\begin{tikzpicture}
+  \cpFieldDotRegion[origin={(0,0)}, width=4, height=3, rows=4, cols=5, boundary label={out of page}]
+  \cpFieldCrossRegion[origin={(5.2,0)}, width=4, height=3, rows=4, cols=5, boundary label={into page}]
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Circuits}
+\begin{center}
+\begin{tabular}{ccc}
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(1.8,0)}, label={$b$}, label anchor=right]
+  \cpWireVTwoBetween[from=A, to=B]
+\end{cpCircuitVTwoDiagram}
+&
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(1.9,0)}, label={$b$}, label anchor=right]
+  \cpResistorVTwoBetween[from=A, to=B, label={$R_h$}, label side=above]
+\end{cpCircuitVTwoDiagram}
+&
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=below]
+  \cpCircuitVTwoNode[name=B, at={(0,1.8)}, label={$b$}, label anchor=above]
+  \cpResistorVTwoBetween[from=A, to=B, label={$R_v$}, label side=right]
+\end{cpCircuitVTwoDiagram}
+\\[1em]
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=below]
+  \cpCircuitVTwoNode[name=B, at={(1.8,1.4)}, label={$b$}, label anchor=above]
+  \cpResistorVTwoBetween[from=A, to=B, label={$R_d$}, label side=ccw]
+\end{cpCircuitVTwoDiagram}
+&
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(2.0,0)}, label={$b$}, label anchor=right]
+  \cpBatteryVTwoBetween[from=A, to=B, label={$\mathcal{E}$}, plus side=from, label side=below]
+\end{cpCircuitVTwoDiagram}
+&
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=below]
+  \cpCircuitVTwoNode[name=B, at={(0,1.8)}, label={$b$}, label anchor=above]
+  \cpBatteryVTwoBetween[from=A, to=B, label={$\mathcal{E}$}, plus side=to, label side=right]
+\end{cpCircuitVTwoDiagram}
+\\[1em]
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=below]
+  \cpCircuitVTwoNode[name=B, at={(1.8,1.4)}, label={$b$}, label anchor=above]
+  \cpBatteryVTwoBetween[from=A, to=B, label={$\mathcal{E}_d$}, plus side=from, label side=ccw]
+\end{cpCircuitVTwoDiagram}
+&
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(2.0,0)}, label={$b$}, label anchor=right]
+  \cpWireVTwoBetween[from=A, to=B]
+  \cpCurrentVTwoAlong[from=A, to=B, label={$I$}, side=above, label side=outside]
+\end{cpCircuitVTwoDiagram}
+&
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(0,1.5)}, label={$b$}, label anchor=left]
+  \cpCircuitVTwoNode[name=C, at={(1.8,1.5)}, label={$c$}, label anchor=right]
+  \cpWireVTwoBetween[from=A, to=B]
+  \cpWireVTwoBetween[from=B, to=C]
+  \cpCurrentVTwoAroundCorner[from=A, corner=B, to=C, label={$I$}, side=outside, label side=outside]
+\end{cpCircuitVTwoDiagram}
+\\[1em]
+\multicolumn{3}{c}{
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(3.0,0)}, label={$b$}, label anchor=right]
+  \cpCircuitVTwoNode[name=C, at={(3.0,2.0)}, label={$c$}, label anchor=right]
+  \cpCircuitVTwoNode[name=D, at={(0,2.0)}, label={$d$}, label anchor=left]
+  \cpBatteryVTwoBetween[from=A, to=B, label={$\mathcal{E}=12\,\mathrm{V}$}, plus side=from, label side=below]
+  \cpResistorVTwoBetween[from=B, to=C, label={$R$}, label side=right]
+  \cpWireVTwoBetween[from=C, to=D]
+  \cpWireVTwoBetween[from=D, to=A]
+  \cpCurrentVTwoAlong[from=D, to=A, label={$I$}, side=left, label side=outside]
+  \cpCurrentVTwoAroundCorner[from=C, corner=D, to=A, label={$I$}, side=outside, label side=outside]
+\end{cpCircuitVTwoDiagram}
+}
+\end{tabular}
+\end{center}
+
+\end{document}

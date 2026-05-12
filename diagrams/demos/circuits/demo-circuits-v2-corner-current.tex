@@ -1,0 +1,87 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{tikz}
+\input{tikz/cp-circuits-v2.tex}
+
+\begin{document}
+\section*{Circuits V2 Corner Current Demo}
+
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(0,1.5)}, label={$b$}, label anchor=left]
+  \cpCircuitVTwoNode[name=C, at={(2.0,1.5)}, label={$c$}, label anchor=right]
+  \cpCircuitVTwoNode[name=D, at={(2.0,0)}, label={$d$}, label anchor=right]
+  \cpWireVTwoBetween[from=A, to=B]
+  \cpWireVTwoBetween[from=B, to=C]
+  \cpWireVTwoBetween[from=C, to=D]
+  \cpWireVTwoBetween[from=D, to=A]
+  \cpCurrentVTwoAroundCorner[from=A, corner=B, to=C, label={$I_1$}, side=outside, label side=outside]
+
+  \cpCircuitVTwoNode[name=E, at={(3.4,0)}, label={$e$}, label anchor=left]
+  \cpCircuitVTwoNode[name=F, at={(3.4,1.5)}, label={$f$}, label anchor=left]
+  \cpCircuitVTwoNode[name=G, at={(5.4,1.5)}, label={$g$}, label anchor=right]
+  \cpCircuitVTwoNode[name=H, at={(5.4,0)}, label={$h$}, label anchor=right]
+  \cpWireVTwoBetween[from=E, to=F]
+  \cpWireVTwoBetween[from=F, to=G]
+  \cpWireVTwoBetween[from=G, to=H]
+  \cpWireVTwoBetween[from=H, to=E]
+  \cpCurrentVTwoAroundCorner[from=F, corner=G, to=H, label={$I_2$}, side=outside, label side=outside]
+
+  \cpCircuitVTwoNode[name=J, at={(6.8,0)}, label={$j$}, label anchor=left]
+  \cpCircuitVTwoNode[name=K, at={(6.8,1.5)}, label={$k$}, label anchor=left]
+  \cpCircuitVTwoNode[name=L, at={(8.8,1.5)}, label={$l$}, label anchor=right]
+  \cpCircuitVTwoNode[name=M, at={(8.8,0)}, label={$m$}, label anchor=right]
+  \cpWireVTwoBetween[from=J, to=K]
+  \cpWireVTwoBetween[from=K, to=L]
+  \cpWireVTwoBetween[from=L, to=M]
+  \cpWireVTwoBetween[from=M, to=J]
+  \cpCurrentVTwoAroundCorner[from=L, corner=M, to=J, label={$I_3$}, side=outside, label side=outside]
+
+  \cpCircuitVTwoNode[name=N, at={(0,2.7)}, label={$n$}, label anchor=left]
+  \cpCircuitVTwoNode[name=O, at={(0,4.2)}, label={$o$}, label anchor=left]
+  \cpCircuitVTwoNode[name=P, at={(2.0,4.2)}, label={$p$}, label anchor=right]
+  \cpCircuitVTwoNode[name=Q, at={(2.0,2.7)}, label={$q$}, label anchor=right]
+  \cpWireVTwoBetween[from=N, to=O]
+  \cpWireVTwoBetween[from=O, to=P]
+  \cpWireVTwoBetween[from=P, to=Q]
+  \cpWireVTwoBetween[from=Q, to=N]
+  \cpCurrentVTwoAroundCorner[from=Q, corner=N, to=O, label={$I_4$}, side=outside, label side=outside]
+
+  \cpCircuitVTwoNode[name=R, at={(3.4,2.7)}, label={$r$}, label anchor=left]
+  \cpCircuitVTwoNode[name=S, at={(3.4,4.2)}, label={$s$}, label anchor=left]
+  \cpCircuitVTwoNode[name=T, at={(5.4,4.2)}, label={$t$}, label anchor=right]
+  \cpCircuitVTwoNode[name=U, at={(5.4,2.7)}, label={$u$}, label anchor=right]
+  \cpWireVTwoBetween[from=R, to=S]
+  \cpWireVTwoBetween[from=S, to=T]
+  \cpWireVTwoBetween[from=T, to=U]
+  \cpWireVTwoBetween[from=U, to=R]
+  \cpCurrentVTwoAroundCorner[from=R, corner=S, to=T, label={$I_5$}, direction=to-corner-from, side=outside, label side=outside]
+
+  \cpCircuitVTwoNode[name=V, at={(6.8,2.7)}, label={$v$}, label anchor=left]
+  \cpCircuitVTwoNode[name=W, at={(6.8,4.2)}, label={$w$}, label anchor=left]
+  \cpCircuitVTwoNode[name=X, at={(8.8,4.2)}, label={$x$}, label anchor=right]
+  \cpCircuitVTwoNode[name=Y, at={(8.8,2.7)}, label={$y$}, label anchor=right]
+  \cpWireVTwoBetween[from=V, to=W]
+  \cpWireVTwoBetween[from=W, to=X]
+  \cpWireVTwoBetween[from=X, to=Y]
+  \cpWireVTwoBetween[from=Y, to=V]
+  \cpCurrentVTwoAroundCorner[from=V, corner=W, to=X, label={$I_o$}, side=outside, label side=outside]
+  \cpCurrentVTwoAroundCorner[from=V, corner=W, to=X, label={$I_i$}, side=inside, label side=inside, offset=12pt]
+
+  \cpCircuitVTwoNode[name=AA, at={(0,5.6)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=BB, at={(3.2,5.6)}, label={$b$}, label anchor=right]
+  \cpCircuitVTwoNode[name=CC, at={(3.2,7.6)}, label={$c$}, label anchor=right]
+  \cpCircuitVTwoNode[name=DD, at={(0,7.6)}, label={$d$}, label anchor=left]
+  \cpBatteryVTwoBetween[from=AA, to=BB, label={$\mathcal{E}$}, plus side=from, label side=below]
+  \cpResistorVTwoBetween[from=BB, to=CC, label={$R$}, label side=right]
+  \cpWireVTwoBetween[from=CC, to=DD]
+  \cpWireVTwoBetween[from=DD, to=AA]
+  \cpCurrentVTwoAroundCorner[from=DD, corner=AA, to=BB, label={$I$}, side=outside, label side=outside]
+  \cpCurrentVTwoAroundCorner[from=BB, corner=CC, to=DD, label={$I$}, side=outside, label side=outside]
+\end{cpCircuitVTwoDiagram}
+
+\end{document}

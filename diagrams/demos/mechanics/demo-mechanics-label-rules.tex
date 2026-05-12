@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{tikz}
+\usepackage{canonical-physics}
+
+\begin{document}
+
+\section*{Mechanics Label Rules Demo}
+
+\begin{tikzpicture}
+  % 1. Free-body point/circle with buoyancy up, weight down, drag right
+  \cpPointMass[at={(1,3)}, label={$m$}]
+  \cpForceArrow[from={(1,3)}, direction=90, length=1.5, label={$B$}, label side=left]  % buoyancy up
+  \cpForceArrow[from={(1,3)}, direction=-90, length=1.5, label={$W$}, label side=right, label pos=0.65]  % weight down
+  \cpForceArrow[from={(1,3)}, direction=0, length=1.5, label={$D$}, label side=above]  % drag right
+\end{tikzpicture}
+
+\newpage
+
+% 2. Block on horizontal floor with N, W, friction, pull
+\cpBlockOnFloor[show friction=true]
+
+\newpage
+
+% 3. Block on slope with N, W, friction
+\cpBlockOnSlope[show friction=true]
+
+\newpage
+
+\begin{tikzpicture}
+  % 4. Horizontal block connected to hanging mass over pulley
+  \cpGroundLine[from={(0,0)}, to={(6,0)}]
+  \cpBlock[at={(1,0)}, width=1.5, height=1, label={$M$}, label position=center-left]
+  \cpStringSegment[from={(2.5,0)}, to={(2.5,2)}]
+  \cpPulley[at={(2.5,2)}, radius=0.4]
+  \cpStringSegment[from={(2.5,2)}, to={(4,2)}]
+  \cpMass[at={(4,1)}, width=0.8, height=0.8, label={$m$}, label position=center-left]
+  \cpForceArrow[from={(1.75,0.5)}, direction=0, length=1.2, label={$T$}, label side=above]  % tension
+  \cpForceArrow[from={(1.75,0.5)}, direction=-90, length=1.2, label={$W_M$}, label side=right, label pos=0.65]  % weight of block
+  \cpForceArrow[from={(1.75,0.5)}, direction=90, length=1.2, label={$N$}, label side=left]  % normal
+  \cpForceArrow[from={(4.4,1.4)}, direction=-90, length=1.2, label={$W_m$}, label side=right, label pos=0.65]  % weight of mass
+\end{tikzpicture}
+
+\newpage
+
+% 5. Free-body block with all common forces
+\cpFreeBodyDiagramBlock[show tension=true, show friction=true]
+
+\end{document}

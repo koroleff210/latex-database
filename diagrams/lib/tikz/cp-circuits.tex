@@ -1,0 +1,300 @@
+\pgfkeys{
+  /cp/circuit/.is family,
+  /cp/circuit,
+  wire width/.store in=\cpCircuitWireWidth,
+  wire width=\cpLineWidth,
+  node size/.store in=\cpCircuitNodeSize,
+  node size=2.5pt,
+  resistor width/.store in=\cpCircuitResistorWidth,
+  resistor width=1.2,
+  resistor height/.store in=\cpCircuitResistorHeight,
+  resistor height=0.42,
+  resistor gap/.store in=\cpCircuitResistorGap,
+  resistor gap=0.18,
+  battery gap/.store in=\cpCircuitBatteryGap,
+  battery gap=0.18,
+  battery long/.store in=\cpCircuitBatteryLong,
+  battery long=0.95,
+  battery short/.store in=\cpCircuitBatteryShort,
+  battery short=0.55,
+  label offset/.store in=\cpCircuitLabelOffset,
+  label offset=7pt,
+}
+
+\NewDocumentEnvironment{cpCircuitDiagram}{O{}}{%
+  \cpCircuitDefaults
+  \begin{tikzpicture}[x=1cm,y=1cm,#1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\newcommand{\cpCircuitDefaults}{%
+  \pgfkeys{/cp/circuit, wire width=\cpLineWidth, node size=2.5pt, resistor width=1.2, resistor height=0.42, resistor gap=0.18, battery gap=0.18, battery long=0.95, battery short=0.55, label offset=7pt}%
+}
+
+\pgfkeys{
+  /cp/circuit/wire/.is family,
+  /cp/circuit/wire,
+  from/.store in=\cpCircuitWireFrom,
+  from={(0,0)},
+  to/.store in=\cpCircuitWireTo,
+  to={(1,0)},
+}
+
+\NewDocumentCommand{\cpCircuitWire}{O{}}{%
+  \cpCircuitDefaults
+  \pgfkeys{/cp/circuit/wire, from={(0,0)}, to={(1,0)}, #1}%
+  \draw[/cp/circuit/wire] \cpCircuitWireFrom -- \cpCircuitWireTo;
+}
+
+\pgfkeys{
+  /cp/circuit/node/.is family,
+  /cp/circuit/node,
+  at/.store in=\cpCircuitNodeAt,
+  at={(0,0)},
+  label/.store in=\cpCircuitNodeLabel,
+  label={},
+  label anchor/.store in=\cpCircuitNodeAnchor,
+  label anchor=above,
+}
+
+\NewDocumentCommand{\cpCircuitNode}{O{}}{%
+  \cpCircuitDefaults
+  \pgfkeys{/cp/circuit/node, at={(0,0)}, label={}, label anchor=above, #1}%
+  \filldraw[/cp/circuit/node] \cpCircuitNodeAt circle[radius=\cpCircuitNodeSize];
+  \cp@setifnotempty{%
+    \node[/cp/label, anchor=\cpCircuitNodeAnchor] at \cpCircuitNodeAt {\cpCircuitNodeLabel};
+  }{\cpCircuitNodeLabel}
+}
+
+\NewDocumentCommand{\cpCircuitJunction}{O{}}{%
+  \cpCircuitNode[#1]%
+}
+
+\pgfkeys{
+  /cp/circuit/resistor/.is family,
+  /cp/circuit/resistor,
+  at/.store in=\cpCircuitResistorAt,
+  at={(0,0)},
+  length/.store in=\cpCircuitResistorLength,
+  length=2,
+  orientation/.store in=\cpCircuitResistorOrientation,
+  orientation=horizontal,
+  label/.store in=\cpCircuitResistorLabel,
+  label={},
+}
+
+\NewDocumentCommand{\cpResistor}{O{}}{%
+  \cpCircuitDefaults
+  \pgfkeys{/cp/circuit/resistor, at={(0,0)}, length=2, orientation=horizontal, label={}, #1}%
+  \path \cpCircuitResistorAt coordinate (cpCircuitResistorCenter);
+  \def\cp@horizontal{horizontal}%
+  \def\cp@vertical{vertical}%
+  \edef\cpCircuitResistorOrientationValue{\cpCircuitResistorOrientation}%
+  \ifx\cpCircuitResistorOrientationValue\cp@vertical
+    \pgfmathsetmacro{\cpCircuitHalfLength}{0.5*\cpCircuitResistorLength}
+    \pgfmathsetmacro{\cpCircuitHalfHeight}{0.5*\cpCircuitResistorHeight}
+    \draw[/cp/circuit/wire] ($(cpCircuitResistorCenter)+(0,\cpCircuitHalfLength)$) -- ($(cpCircuitResistorCenter)+(0,\cpCircuitHalfHeight)$);
+    \draw[/cp/circuit/resistor] ($(cpCircuitResistorCenter)+(-\cpCircuitHalfHeight,-\cpCircuitHalfLength+\cpCircuitResistorGap)$) rectangle ($(cpCircuitResistorCenter)+(\cpCircuitHalfHeight,\cpCircuitHalfLength-\cpCircuitResistorGap)$);
+    \draw[/cp/circuit/wire] ($(cpCircuitResistorCenter)+(0,-\cpCircuitHalfHeight)$) -- ($(cpCircuitResistorCenter)+(0,-\cpCircuitHalfLength)$);
+    \cp@setifnotempty{%
+      \node[/cp/label, anchor=west] at ($(cpCircuitResistorCenter)+(\cpCircuitHalfHeight+\cpCircuitLabelOffset,0)$) {\cpCircuitResistorLabel};
+    }{\cpCircuitResistorLabel}
+  \else
+    \pgfmathsetmacro{\cpCircuitHalfLength}{0.5*\cpCircuitResistorLength}
+    \pgfmathsetmacro{\cpCircuitHalfHeight}{0.5*\cpCircuitResistorHeight}
+    \draw[/cp/circuit/wire] ($(cpCircuitResistorCenter)+(-\cpCircuitHalfLength,0)$) -- ($(cpCircuitResistorCenter)+(-\cpCircuitHalfHeight,0)$);
+    \draw[/cp/circuit/resistor] ($(cpCircuitResistorCenter)+(-\cpCircuitHalfLength+\cpCircuitResistorGap,-\cpCircuitHalfHeight)$) rectangle ($(cpCircuitResistorCenter)+(\cpCircuitHalfLength-\cpCircuitResistorGap,\cpCircuitHalfHeight)$);
+    \draw[/cp/circuit/wire] ($(cpCircuitResistorCenter)+(\cpCircuitHalfHeight,0)$) -- ($(cpCircuitResistorCenter)+(\cpCircuitHalfLength,0)$);
+    \cp@setifnotempty{%
+      \node[/cp/label, anchor=south] at ($(cpCircuitResistorCenter)+(0,\cpCircuitHalfHeight+\cpCircuitLabelOffset)$) {\cpCircuitResistorLabel};
+    }{\cpCircuitResistorLabel}
+  \fi
+}
+
+\NewDocumentCommand{\cpCircuitResistor}{O{}}{%
+  \cpResistor[#1]%
+}
+
+\pgfkeys{
+  /cp/circuit/battery/.is family,
+  /cp/circuit/battery,
+  at/.store in=\cpCircuitBatteryAt,
+  at={(0,0)},
+  orientation/.store in=\cpCircuitBatteryOrientation,
+  orientation=vertical,
+  label/.store in=\cpCircuitBatteryLabel,
+  label={},
+  plus side/.store in=\cpCircuitBatteryPlusSide,
+  plus side=right,
+}
+
+\NewDocumentCommand{\cpBattery}{O{}}{%
+  \cpCircuitDefaults
+  \pgfkeys{/cp/circuit/battery, at={(0,0)}, orientation=vertical, label={}, plus side=right, #1}%
+  \path \cpCircuitBatteryAt coordinate (cpCircuitBatteryCenter);
+  \def\cp@horizontal{horizontal}%
+  \def\cp@vertical{vertical}%
+  \edef\cpCircuitBatteryOrientationValue{\cpCircuitBatteryOrientation}%
+  \def\cpCircuitLongPlate{\cpCircuitBatteryLong}%
+  \def\cpCircuitShortPlate{\cpCircuitBatteryShort}%
+  \ifx\cpCircuitBatteryOrientationValue\cp@horizontal
+    \draw[/cp/circuit/wire] ($(cpCircuitBatteryCenter)+(-0.9,0)$) -- ($(cpCircuitBatteryCenter)+(-\cpCircuitBatteryGap,0)$);
+    \draw[/cp/circuit/battery] ($(cpCircuitBatteryCenter)+(-\cpCircuitBatteryGap,-\cpCircuitLongPlate/2)$) -- ($(cpCircuitBatteryCenter)+(-\cpCircuitBatteryGap,\cpCircuitLongPlate/2)$);
+    \draw[/cp/circuit/battery] ($(cpCircuitBatteryCenter)+(\cpCircuitBatteryGap,-\cpCircuitShortPlate/2)$) -- ($(cpCircuitBatteryCenter)+(\cpCircuitBatteryGap,\cpCircuitShortPlate/2)$);
+    \draw[/cp/circuit/wire] ($(cpCircuitBatteryCenter)+(\cpCircuitBatteryGap,0)$) -- ($(cpCircuitBatteryCenter)+(0.9,0)$);
+    \node[/cp/label, above] at ($(cpCircuitBatteryCenter)+(-\cpCircuitBatteryGap,\cpCircuitLongPlate/2)$) {$+$};
+    \node[/cp/label, above] at ($(cpCircuitBatteryCenter)+(\cpCircuitBatteryGap,\cpCircuitShortPlate/2)$) {$-$};
+  \else
+    \draw[/cp/circuit/wire] ($(cpCircuitBatteryCenter)+(0,-0.9)$) -- ($(cpCircuitBatteryCenter)+(0,-\cpCircuitBatteryGap)$);
+    \draw[/cp/circuit/battery] ($(cpCircuitBatteryCenter)+(-\cpCircuitLongPlate/2,-\cpCircuitBatteryGap)$) -- ($(cpCircuitBatteryCenter)+(\cpCircuitLongPlate/2,-\cpCircuitBatteryGap)$);
+    \draw[/cp/circuit/battery] ($(cpCircuitBatteryCenter)+(-\cpCircuitShortPlate/2,\cpCircuitBatteryGap)$) -- ($(cpCircuitBatteryCenter)+(\cpCircuitShortPlate/2,\cpCircuitBatteryGap)$);
+    \draw[/cp/circuit/wire] ($(cpCircuitBatteryCenter)+(0,\cpCircuitBatteryGap)$) -- ($(cpCircuitBatteryCenter)+(0,0.9)$);
+    \node[/cp/label, anchor=west] at ($(cpCircuitBatteryCenter)+(\cpCircuitLongPlate/2+\cpCircuitLabelOffset,0)$) {$+$};
+    \node[/cp/label, anchor=west] at ($(cpCircuitBatteryCenter)+(\cpCircuitShortPlate/2+\cpCircuitLabelOffset,-\cpCircuitBatteryGap)$) {$-$};
+  \fi
+  \cp@setifnotempty{%
+    \node[/cp/label, above] at ($(cpCircuitBatteryCenter)+(0,0.95)$) {\cpCircuitBatteryLabel};
+  }{\cpCircuitBatteryLabel}
+}
+
+\NewDocumentCommand{\cpCircuitBattery}{O{}}{%
+  \cpBattery[#1]%
+}
+
+\pgfkeys{
+  /cp/circuit/current/.is family,
+  /cp/circuit/current,
+  from/.store in=\cpCircuitCurrentFrom,
+  from={(0,0)},
+  direction/.store in=\cpCircuitCurrentDirection,
+  direction=0,
+  length/.store in=\cpCircuitCurrentLength,
+  length=1.5,
+  label/.store in=\cpCircuitCurrentLabel,
+  label={},
+  label offset/.store in=\cpCircuitCurrentLabelOffset,
+  label offset=8pt,
+}
+
+\NewDocumentCommand{\cpCurrentArrow}{O{}}{%
+  \cpCircuitDefaults
+  \pgfkeys{/cp/circuit/current, from={(0,0)}, direction=0, length=1.5, label={}, label offset=8pt, #1}%
+  \path \cpCircuitCurrentFrom -- ++(\cpCircuitCurrentDirection:\cpCircuitCurrentLength) coordinate (cpCircuitCurrentEnd);
+  \path let \p1 = \cpCircuitCurrentFrom, \p2 = (cpCircuitCurrentEnd) in
+    coordinate (cpCircuitCurrentAnchor) at ({(\x1+\x2)/2},{(\y1+\y2)/2});
+  \pgfmathsetmacro{\cpCircuitCurrentAngle}{\cpCircuitCurrentDirection + 90}
+  \pgfmathsetlengthmacro{\cpCircuitCurrentOffsetLen}{\cpCircuitCurrentLabelOffset}
+  \draw[/cp/circuit/current] \cpCircuitCurrentFrom -- (cpCircuitCurrentEnd);
+  \node[/cp/label, text=blue!70!black] at ($(cpCircuitCurrentAnchor)+(\cpCircuitCurrentAngle:\cpCircuitCurrentOffsetLen)$) {\cpCircuitCurrentLabel};
+}
+
+\NewDocumentCommand{\cpCircuitCurrent}{O{}}{%
+  \cpCurrentArrow[#1]%
+}
+
+\NewDocumentCommand{\cpCircuitSimpleLoop}{O{}}{%
+  \cpCircuitDefaults
+  \begin{tikzpicture}[x=1cm,y=1cm,#1]
+    % Left branch and nodes
+    \draw[/cp/circuit/wire] (0,0) -- (0,2.5);
+    \draw[/cp/circuit/resistor] (-0.18,0.2) rectangle (0.18,2.3);
+    \node[/cp/label, anchor=north west] at (0,0) {$a$};
+    \node[/cp/label, anchor=north west] at (0,2.5) {$b$};
+    \node[/cp/label, anchor=south west] at (0.0,1.25) {$R_1$};
+
+    % Top branch
+    \draw[/cp/circuit/wire] (0,2.5) -- (0.75,2.5);
+    \draw[/cp/circuit/battery] (1.05,2.1) -- (1.05,2.9);
+    \draw[/cp/circuit/battery] (1.55,2.2) -- (1.55,2.8);
+    \draw[/cp/circuit/wire] (0.75,2.5) -- (1.05,2.5);
+    \draw[/cp/circuit/wire] (1.55,2.5) -- (2.25,2.5);
+    \node[/cp/label, above] at (1.30,3.02) {$\mathcal{E}$};
+    \draw[/cp/circuit/current] (0.35,2.8) -- (0.95,2.8);
+    \node[/cp/label, text=blue!70!black, anchor=south] at (0.65,2.92) {$I$};
+
+    % Right branch and bottom return
+    \draw[/cp/circuit/wire] (4.5,0) -- (4.5,2.5);
+    \draw[/cp/circuit/resistor] (4.32,0.2) rectangle (4.68,2.3);
+    \node[/cp/label, anchor=north east] at (4.5,2.5) {$c$};
+    \node[/cp/label, anchor=south east] at (4.5,0) {$d$};
+    \node[/cp/label, anchor=south east] at (4.5,1.25) {$R_2$};
+    \draw[/cp/circuit/wire] (0,0) -- (4.5,0);
+  \end{tikzpicture}
+}
+
+\pgfkeys{
+  /cp/circuit/network/.is family,
+  /cp/circuit/network,
+  show currents/.store in=\cpCircuitNetworkShowCurrents,
+  show currents=true,
+}
+
+\NewDocumentCommand{\cpCircuitRectangularNetwork}{O{}}{%
+  \cpCircuitDefaults
+  \pgfkeys{/cp/circuit/network, show currents=true, #1}%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    % Left branch
+    \draw[/cp/circuit/wire] (0,0) -- (0,2.5);
+    \draw[/cp/circuit/resistor] (-0.18,0.2) rectangle (0.18,2.3);
+    \node[/cp/label, anchor=west] at (-0.38,1.25) {$R_2$};
+    % Middle branch
+    \draw[/cp/circuit/wire] (0,0) -- (1.3,0);
+    \draw[/cp/circuit/resistor] (1.3,-0.22) rectangle (3.7,0.22);
+    \node[/cp/label, anchor=south] at (2.5,0.28) {$R_1$};
+    \draw[/cp/circuit/wire] (3.7,0) -- (5.0,0);
+    % Right branch
+    \draw[/cp/circuit/wire] (5.0,0) -- (5.0,2.5);
+    \draw[/cp/circuit/wire] (5.0,0) -- (5.0,-2.5);
+    \draw[/cp/circuit/resistor] (4.78,-1.55) rectangle (5.22,-0.45);
+    \node[/cp/label, anchor=west] at (5.38,-1.0) {$R_3$};
+    % Top branch
+    \draw[/cp/circuit/wire] (0,2.5) -- (0.95,2.5);
+    \draw[/cp/circuit/wire] (1.05,2.5) -- (1.35,2.5);
+    \draw[/cp/circuit/battery] (0.95,2.1) -- (0.95,2.9);
+    \draw[/cp/circuit/battery] (1.35,2.2) -- (1.35,2.8);
+    \node[/cp/label, above] at (1.15,3.02) {$\mathcal{E}_1=18\,\mathrm{V}$};
+    \draw[/cp/circuit/wire] (1.35,2.5) -- (2.15,2.5);
+    \draw[/cp/circuit/resistor] (2.15,2.28) rectangle (3.15,2.72);
+    \node[/cp/label, anchor=south] at (2.65,2.78) {$r_1$};
+    \draw[/cp/circuit/wire] (3.15,2.5) -- (4.0,2.5);
+    \draw[/cp/circuit/wire] (4.0,2.5) -- (5.0,2.5);
+    % Bottom branch
+    \draw[/cp/circuit/wire] (0,0) -- (0,-2.5);
+    \draw[/cp/circuit/wire] (0,-2.5) -- (0.95,-2.5);
+    \draw[/cp/circuit/battery] (0.95,-2.9) -- (0.95,-2.1);
+    \draw[/cp/circuit/battery] (1.35,-2.8) -- (1.35,-2.2);
+    \node[/cp/label, below] at (1.15,-3.02) {$\mathcal{E}_2=45\,\mathrm{V}$};
+    \draw[/cp/circuit/wire] (1.35,-2.5) -- (2.15,-2.5);
+    \draw[/cp/circuit/resistor] (2.15,-2.72) rectangle (3.15,-2.28);
+    \node[/cp/label, anchor=north] at (2.65,-2.78) {$r_2$};
+    \draw[/cp/circuit/wire] (3.15,-2.5) -- (4.0,-2.5);
+    \draw[/cp/circuit/wire] (4.0,-2.5) -- (5.0,-2.5);
+    % Nodes
+    \cpCircuitNode[at={(0,0)}, label={$a$}, label anchor=west]
+    \cpCircuitNode[at={(0,2.5)}, label={$b$}, label anchor=west]
+    \cpCircuitNode[at={(4.0,2.5)}, label={$d$}, label anchor=south]
+    \cpCircuitNode[at={(5.0,2.5)}, label={$c$}, label anchor=east]
+    \cpCircuitNode[at={(5.0,0)}, label={$e$}, label anchor=east]
+    \cpCircuitNode[at={(5.0,-2.5)}, label={$f$}, label anchor=east]
+    \cpCircuitNode[at={(4.0,-2.5)}, label={$h$}, label anchor=north]
+    \cpCircuitNode[at={(2.15,-2.5)}, label={$g$}, label anchor=north]
+    % Current arrows
+  \cp@iftrue{\cpCircuitNetworkShowCurrents}{%
+      \draw[/cp/circuit/current] (0.6,1.1) -- (0.6,1.95);
+      \node[/cp/label, text=blue!70!black, anchor=west] at (0.72,1.55) {$I_2$};
+      \draw[/cp/circuit/current] (1.1,2.72) -- (2.0,2.72);
+      \node[/cp/label, text=blue!70!black, anchor=south] at (1.55,2.84) {$I_2$};
+      \draw[/cp/circuit/current] (1.0,0.15) -- (0.15,0.15);
+      \node[/cp/label, text=blue!70!black, anchor=south] at (0.55,0.27) {$I_1$};
+      \draw[/cp/circuit/current] (4.65,2.1) -- (4.65,1.15);
+      \node[/cp/label, text=blue!70!black, anchor=west] at (4.78,1.6) {$I_2$};
+      \draw[/cp/circuit/current] (0.6,-1.2) -- (0.6,-2.05);
+      \node[/cp/label, text=blue!70!black, anchor=west] at (0.72,-1.6) {$I_3$};
+      \draw[/cp/circuit/current] (1.1,-2.72) -- (2.0,-2.72);
+      \node[/cp/label, text=blue!70!black, anchor=north] at (1.55,-2.84) {$I_3$};
+      \draw[/cp/circuit/current] (4.65,-1.95) -- (4.65,-1.1);
+      \node[/cp/label, text=blue!70!black, anchor=west] at (4.78,-1.55) {$I_3$};
+    }{}
+  \end{tikzpicture}
+}

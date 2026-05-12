@@ -1,0 +1,26 @@
+\newcommand{\cpLineWidth}{0.45pt}
+\newcommand{\cpHeavyLineWidth}{0.7pt}
+\newcommand{\cpArrowScale}{1.0}
+\newcommand{\cpLabelFont}{\small}
+\newcommand{\cpDefaultScale}{1.0}
+
+\newcommand{\cp@true}{true}
+\newcommand{\cp@false}{false}
+
+\newcommand{\cp@iftrue}[3]{%
+  \edef\cp@flag{#1}%
+  \edef\cp@truevalue{\cp@true}%
+  \ifx\cp@flag\cp@truevalue
+    #2%
+  \else
+    #3%
+  \fi
+}
+
+\newcommand{\cp@setifnotempty}[2]{%
+  \edef\cp@testvalue{#2}%
+  \ifx\cp@testvalue\@empty
+  \else
+    #1%
+  \fi
+}

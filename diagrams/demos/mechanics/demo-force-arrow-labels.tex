@@ -1,0 +1,30 @@
+\documentclass{standalone}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{tikz}
+\usepackage{canonical-physics}
+
+\begin{document}
+\begin{tikzpicture}
+  % 1. Horizontal arrow right with labels above and below
+  \cpForceArrow[from={(0,0)}, direction=0, length=2, label={$F_1$}, label side=above]
+  \cpForceArrow[from={(0,-1)}, direction=0, length=2, label={$F_2$}, label side=below]
+
+  % 2. Horizontal arrow left with labels above and below
+  \cpForceArrow[from={(4,0)}, direction=180, length=2, label={$F_3$}, label side=above]
+  \cpForceArrow[from={(4,-1)}, direction=180, length=2, label={$F_4$}, label side=below]
+
+  % 3. Vertical arrow up with labels left and right
+  \cpForceArrow[from={(6,0)}, direction=90, length=2, label={$F_5$}, label side=left]
+  \cpForceArrow[from={(7,0)}, direction=90, length=2, label={$F_6$}, label side=right]
+
+  % 4. Vertical arrow down with labels left and right
+  \cpForceArrow[from={(6,-3)}, direction=270, length=2, label={$F_7$}, label side=left]
+  \cpForceArrow[from={(7,-3)}, direction=270, length=2, label={$F_8$}, label side=right]
+
+  % 5. Inclined arrow with cw and ccw labels
+  \cpForceArrow[from={(9,0)}, direction=45, length=2, label={$F_9$}, label side=cw]
+  \cpForceArrow[from={(9,-1)}, direction=45, length=2, label={$F_{10}$}, label side=ccw]
+\end{tikzpicture}
+\end{document}

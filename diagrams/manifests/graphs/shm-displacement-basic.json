@@ -1,0 +1,20 @@
+{
+  "manifest_version": "1.0",
+  "id": "graphs.shm-displacement-basic",
+  "family": "graphs",
+  "template": "cpSHMDisplacementTime",
+  "engine": "pgfplots",
+  "title": "SHM displacement-time",
+  "description": "Sine-like displacement against time for SHM.",
+  "parameters": {
+    "amplitude": 2,
+    "period": 4,
+    "cycles": 2,
+    "grid": "major"
+  },
+  "export": {
+    "basename": "shm-displacement-basic",
+    "formats": ["pdf"],
+    "copy_to_assets": false
+  }
+}

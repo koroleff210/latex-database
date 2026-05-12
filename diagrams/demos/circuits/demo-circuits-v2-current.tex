@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{tikz}
+\input{tikz/cp-circuits-v2.tex}
+
+\begin{document}
+\section*{Circuits V2 Current Demo}
+
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(2.8,0)}, label={$b$}, label anchor=right]
+  \cpWireVTwoBetween[from=A, to=B]
+  \cpCurrentVTwoAlong[from=A, to=B, label={$I_1$}, side=above, label side=above]
+
+  \cpCircuitVTwoNode[name=C, at={(4.2,0)}, label={$c$}, label anchor=left]
+  \cpCircuitVTwoNode[name=D, at={(7.0,0)}, label={$d$}, label anchor=right]
+  \cpWireVTwoBetween[from=C, to=D]
+  \cpCurrentVTwoAlong[from=C, to=D, label={$I_2$}, side=below, label side=below, direction=to-from]
+
+  \cpCircuitVTwoNode[name=E, at={(0,1.7)}, label={$e$}, label anchor=below]
+  \cpCircuitVTwoNode[name=F, at={(0,4.2)}, label={$f$}, label anchor=above]
+  \cpWireVTwoBetween[from=E, to=F]
+  \cpCurrentVTwoAlong[from=E, to=F, label={$I_3$}, side=left, label side=left]
+
+  \cpCircuitVTwoNode[name=G, at={(2.0,1.7)}, label={$g$}, label anchor=below]
+  \cpCircuitVTwoNode[name=H, at={(2.0,4.2)}, label={$h$}, label anchor=above]
+  \cpWireVTwoBetween[from=G, to=H]
+  \cpCurrentVTwoAlong[from=G, to=H, label={$I_4$}, side=right, label side=right, direction=to-from]
+
+  \cpCircuitVTwoNode[name=J, at={(4.0,1.8)}, label={$j$}, label anchor=below]
+  \cpCircuitVTwoNode[name=K, at={(6.6,4.0)}, label={$k$}, label anchor=above]
+  \cpWireVTwoBetween[from=J, to=K]
+  \cpCurrentVTwoAlong[from=J, to=K, label={$I_5$}, side=cw, label side=cw]
+  \cpCurrentVTwoAlong[from=J, to=K, label={$I_6$}, side=ccw, label side=ccw, direction=to-from]
+
+  \cpCircuitVTwoNode[name=P, at={(0,6.0)}, label={$p$}, label anchor=left]
+  \cpCircuitVTwoNode[name=Q, at={(3.2,6.0)}, label={$q$}, label anchor=right]
+  \cpCircuitVTwoNode[name=R, at={(3.2,8.0)}, label={$r$}, label anchor=right]
+  \cpCircuitVTwoNode[name=S, at={(0,8.0)}, label={$s$}, label anchor=left]
+  \cpBatteryVTwoBetween[from=P, to=Q, label={$\mathcal{E}$}, plus side=from, label side=below]
+  \cpResistorVTwoBetween[from=Q, to=R, label={$R$}, label side=right]
+  \cpWireVTwoBetween[from=R, to=S]
+  \cpWireVTwoBetween[from=S, to=P]
+  \cpCurrentVTwoAlong[from=S, to=P, label={$I$}, side=left, label side=left, direction=from-to]
+\end{cpCircuitVTwoDiagram}
+
+\end{document}

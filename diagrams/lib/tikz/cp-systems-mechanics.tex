@@ -1,0 +1,236 @@
+\pgfkeys{
+  /cp/system/blockfloor/.is family,
+  /cp/system/blockfloor,
+  block label/.store in=\cpSystemBlockFloorLabel,
+  block label={$m$},
+  block label position/.store in=\cpSystemBlockFloorLabelPosition,
+  block label position=center-left,
+  show weight/.store in=\cpSystemBlockFloorShowWeight,
+  show weight=true,
+  show normal/.store in=\cpSystemBlockFloorShowNormal,
+  show normal=true,
+  show applied force/.store in=\cpSystemBlockFloorShowApplied,
+  show applied force=true,
+  show friction/.store in=\cpSystemBlockFloorShowFriction,
+  show friction=false,
+  force label/.store in=\cpSystemBlockFloorForceLabel,
+  force label={$F$},
+  applied force application/.store in=\cpSystemBlockFloorAppliedApplication,
+  applied force application=side,
+  friction application/.store in=\cpSystemBlockFloorFrictionApplication,
+  friction application=side,
+  weight application/.store in=\cpSystemBlockFloorWeightApplication,
+  weight application=center,
+  normal application/.store in=\cpSystemBlockFloorNormalApplication,
+  normal application=center,
+}
+
+\NewDocumentCommand{\cpBlockOnFloor}{O{}}{%
+  \pgfkeys{/cp/system/blockfloor, block label={$m$}, block label position=center-left, show weight=true, show normal=true, show applied force=true, show friction=false, force label={$F$}, applied force application=side, friction application=side, weight application=center, normal application=center, #1}%
+  \begin{tikzpicture}[scale=\cpDefaultScale]
+    \cpGroundLine[from={(0,0)}, to={(5.8,0)}]
+    \cpBlock[at={(1.8,0)}, width=1.8, height=1.2, label={\cpSystemBlockFloorLabel}, label position={\cpSystemBlockFloorLabelPosition}]
+    \coordinate (cpBlockFloorCenter) at (2.7,0.6);
+    \coordinate (cpBlockFloorLeft) at (1.8,0.6);
+    \coordinate (cpBlockFloorRight) at (3.6,0.6);
+    \coordinate (cpBlockFloorTop) at (2.7,1.2);
+    \cp@iftrue{\cpSystemBlockFloorShowApplied}{%
+      \edef\cpBlockFloorAppliedValue{\cpSystemBlockFloorAppliedApplication}%
+      \def\cp@center{center}%
+      \ifx\cpBlockFloorAppliedValue\cp@center
+        \cpForceArrow[from={(2.7,0.6)}, direction=0, length=1.6, label={\cpSystemBlockFloorForceLabel}, label side=above]
+      \else
+        \cpForceArrow[from={(3.6,0.6)}, direction=0, length=1.6, label={\cpSystemBlockFloorForceLabel}, label side=above]
+      \fi
+    }{}
+    \cp@iftrue{\cpSystemBlockFloorShowFriction}{%
+      \edef\cpBlockFloorFrictionValue{\cpSystemBlockFloorFrictionApplication}%
+      \def\cp@center{center}%
+      \ifx\cpBlockFloorFrictionValue\cp@center
+        \cpForceArrow[from={(2.7,0.6)}, direction=180, length=1.2, label={$f$}, label side=above]
+      \else
+        \cpForceArrow[from={(1.8,0.6)}, direction=180, length=1.2, label={$f$}, label side=above]
+      \fi
+    }{}
+    \cp@iftrue{\cpSystemBlockFloorShowWeight}{%
+      \edef\cpBlockFloorWeightValue{\cpSystemBlockFloorWeightApplication}%
+      \def\cp@center{center}%
+      \ifx\cpBlockFloorWeightValue\cp@center
+        \cpForceArrow[from={(2.7,0.6)}, direction=-90, length=1.5, label={$W$}, label side=right, label pos=0.65]
+      \else
+        \cpForceArrow[from={(2.7,1.2)}, direction=-90, length=1.5, label={$W$}, label side=right, label pos=0.65]
+      \fi
+    }{}
+    \cp@iftrue{\cpSystemBlockFloorShowNormal}{%
+      \edef\cpBlockFloorNormalValue{\cpSystemBlockFloorNormalApplication}%
+      \def\cp@center{center}%
+      \ifx\cpBlockFloorNormalValue\cp@center
+        \cpForceArrow[from={(2.7,0.6)}, direction=90, length=1.4, label={$N$}, label side=left]
+      \else
+        \cpForceArrow[from={(2.7,1.2)}, direction=90, length=1.4, label={$N$}, label side=left]
+      \fi
+    }{}
+  \end{tikzpicture}
+}
+
+\pgfkeys{
+  /cp/system/blockslope/.is family,
+  /cp/system/blockslope,
+  angle/.store in=\cpSystemBlockSlopeAngle,
+  angle=30,
+  slope length/.store in=\cpSystemBlockSlopeLength,
+  slope length=5.5,
+  block label/.store in=\cpSystemBlockSlopeLabel,
+  block label={$m$},
+  block label position/.store in=\cpSystemBlockSlopeLabelPosition,
+  block label position=center-left,
+  show weight/.store in=\cpSystemBlockSlopeShowWeight,
+  show weight=true,
+  show normal/.store in=\cpSystemBlockSlopeShowNormal,
+  show normal=true,
+  show friction/.store in=\cpSystemBlockSlopeShowFriction,
+  show friction=false,
+  show component axes/.store in=\cpSystemBlockSlopeShowAxes,
+  show component axes=false,
+  weight application/.store in=\cpSystemBlockSlopeWeightApplication,
+  weight application=center,
+  normal application/.store in=\cpSystemBlockSlopeNormalApplication,
+  normal application=center,
+  friction application/.store in=\cpSystemBlockSlopeFrictionApplication,
+  friction application=side,
+}
+
+\NewDocumentCommand{\cpBlockOnSlope}{O{}}{%
+  \pgfkeys{/cp/system/blockslope, angle=30, slope length=5.5, block label={$m$}, block label position=center-left, show weight=true, show normal=true, show friction=false, show component axes=false, weight application=center, normal application=center, friction application=side, #1}%
+  \begin{tikzpicture}[scale=\cpDefaultScale]
+    \cpIncline[origin={(0,0)}, length=\cpSystemBlockSlopeLength, angle=\cpSystemBlockSlopeAngle]
+    \coordinate (cpSlopeBase) at ({2.0*cos(\cpSystemBlockSlopeAngle)},{2.0*sin(\cpSystemBlockSlopeAngle)});
+    \begin{scope}[shift={(cpSlopeBase)}, rotate=\cpSystemBlockSlopeAngle]
+      \cpBlock[at={(0,0)}, width=1.8, height=1.1, label={\cpSystemBlockSlopeLabel}, label position={\cpSystemBlockSlopeLabelPosition}]
+      \coordinate (cpBlockSlopeCenter) at (0.9,0.55);
+      \coordinate (cpBlockSlopeLeft) at (0,0.55);
+      \coordinate (cpBlockSlopeRight) at (1.8,0.55);
+      \coordinate (cpBlockSlopeTop) at (0.9,1.1);
+      \cp@iftrue{\cpSystemBlockSlopeShowWeight}{%
+      \edef\cpBlockSlopeWeightValue{\cpSystemBlockSlopeWeightApplication}%
+      \def\cp@center{center}%
+      \ifx\cpBlockSlopeWeightValue\cp@center
+          \cpForceArrow[from={(0.9,0.55)}, direction={-90-\cpSystemBlockSlopeAngle}, length=1.8, label={$W$}, label side=right, label pos=0.65]
+        \else
+          \cpForceArrow[from={(0.9,1.1)}, direction={-90-\cpSystemBlockSlopeAngle}, length=1.8, label={$W$}, label side=right, label pos=0.65]
+        \fi
+      }{}
+      \cp@iftrue{\cpSystemBlockSlopeShowNormal}{%
+        \edef\cpBlockSlopeNormalValue{\cpSystemBlockSlopeNormalApplication}%
+        \def\cp@center{center}%
+        \ifx\cpBlockSlopeNormalValue\cp@center
+          \cpForceArrow[from={(0.9,0.55)}, direction=90, length=1.4, label={$N$}, label side=ccw]
+        \else
+          \cpForceArrow[from={(0.9,1.1)}, direction=90, length=1.4, label={$N$}, label side=ccw]
+        \fi
+      }{}
+      \cp@iftrue{\cpSystemBlockSlopeShowFriction}{%
+        \edef\cpBlockSlopeFrictionValue{\cpSystemBlockSlopeFrictionApplication}%
+        \def\cp@center{center}%
+        \ifx\cpBlockSlopeFrictionValue\cp@center
+          \cpForceArrow[from={(0.9,0.55)}, direction=180, length=1.2, label={$f$}, label side=above]
+        \else
+          \cpForceArrow[from={(0,0.55)}, direction=180, length=1.2, label={$f$}, label side=above]
+        \fi
+      }{}
+      \cp@iftrue{\cpSystemBlockSlopeShowAxes}{%
+        \draw[/cp/guide, ->] (0.9,0.55) -- ++(2,0) node[/cp/label, right] {$x$};
+        \draw[/cp/guide, ->] (0.9,0.55) -- ++(0,1.6) node[/cp/label, above] {$y$};
+      }{}
+    \end{scope}
+  \end{tikzpicture}
+}
+
+\pgfkeys{
+  /cp/system/twomass/.is family,
+  /cp/system/twomass,
+  left mass label/.store in=\cpSystemTwoMassLeftLabel,
+  left mass label={$m_1$},
+  right mass label/.store in=\cpSystemTwoMassRightLabel,
+  right mass label={$m_2$},
+  show acceleration arrows/.store in=\cpSystemTwoMassShowAccel,
+  show acceleration arrows=true,
+  show speed arrows/.store in=\cpSystemTwoMassShowSpeed,
+  show speed arrows=false,
+  stagger overlap/.store in=\cpSystemTwoMassStaggerOverlap,
+  stagger overlap=true,
+  stagger overlap threshold/.store in=\cpSystemTwoMassStaggerThreshold,
+  stagger overlap threshold=1.25,
+  stagger overlap drop/.store in=\cpSystemTwoMassStaggerDrop,
+  stagger overlap drop=0.55,
+}
+
+\NewDocumentCommand{\cpTwoMassPulleySystem}{O{}}{%
+  \pgfkeys{/cp/system/twomass, left mass label={$m_1$}, right mass label={$m_2$}, show acceleration arrows=true, show speed arrows=false, stagger overlap=true, stagger overlap threshold=1.25, stagger overlap drop=0.55, #1}%
+  \pgfmathsetmacro{\cpTwoMassSeparation}{3.05 - 1.95}%
+  \pgfmathtruncatemacro{\cpTwoMassNeedStagger}{\cpTwoMassSeparation < \cpSystemTwoMassStaggerThreshold ? 1 : 0}%
+  \pgfmathsetmacro{\cpTwoMassRightYOffset}{0.0}
+  \edef\cpTwoMassStaggerValue{\cpSystemTwoMassStaggerOverlap}%
+  \def\cp@true{true}%
+  \ifx\cpTwoMassStaggerValue\cp@true
+    \ifnum\cpTwoMassNeedStagger>0
+      \pgfmathsetmacro{\cpTwoMassRightYOffset}{-\cpSystemTwoMassStaggerDrop}
+    \fi
+  \fi
+  \begin{tikzpicture}[scale=\cpDefaultScale]
+    \draw[/cp/object/ground] (0,3.2) -- (4.8,3.2);
+    \cpPulley[at={(2.5,2.55)}, radius=0.55]
+    \cpStringSegment[from={(1.95,2.55)}, to={(1.95,1.0)}]
+    \cpStringSegment[from={(3.05,2.55)}, to={(3.05,1.0+\cpTwoMassRightYOffset)}]
+    \draw[/cp/object/string] (1.95,2.55) arc[start angle=180,end angle=0,radius=0.55];
+    \cpMass[at={(1.45,0.0)}, width=1.0, height=1.0, label={\cpSystemTwoMassLeftLabel}, label position=center-left]
+    \cpMass[at={(2.55,\cpTwoMassRightYOffset)}, width=1.0, height=1.0, label={\cpSystemTwoMassRightLabel}, label position=center-left]
+    \cp@iftrue{\cpSystemTwoMassShowAccel}{%
+      \draw[/cp/guide, ->] (1.15,0.15) -- ++(0,0.95) node[/cp/label, above] {$a$};
+      \draw[/cp/guide, ->] (3.75,\cpTwoMassRightYOffset+0.85) -- ++(0,-0.95) node[/cp/label, below] {$a$};
+    }{}
+    \cp@iftrue{\cpSystemTwoMassShowSpeed}{%
+      \draw[/cp/guide, ->] (1.15,0.85) -- ++(0,0.95) node[/cp/label, above] {$v$};
+      \draw[/cp/guide, ->] (3.75,\cpTwoMassRightYOffset+0.15) -- ++(0,-0.95) node[/cp/label, below] {$v$};
+    }{}
+  \end{tikzpicture}
+}
+
+\pgfkeys{
+  /cp/system/fbd/.is family,
+  /cp/system/fbd,
+  body label/.store in=\cpSystemFBDLabel,
+  body label={$m$},
+  show weight/.store in=\cpSystemFBDWeight,
+  show weight=true,
+  show normal/.store in=\cpSystemFBDNormal,
+  show normal=true,
+  show tension/.store in=\cpSystemFBDTension,
+  show tension=false,
+  show friction/.store in=\cpSystemFBDFriction,
+  show friction=false,
+  show applied force/.store in=\cpSystemFBDApplied,
+  show applied force=true,
+}
+
+\NewDocumentCommand{\cpFreeBodyDiagramBlock}{O{}}{%
+  \pgfkeys{/cp/system/fbd, body label={$m$}, show weight=true, show normal=true, show tension=false, show friction=false, show applied force=true, #1}%
+  \begin{tikzpicture}[scale=\cpDefaultScale]
+    \cpBlock[at={(1.1,1.0)}, width=1.8, height=1.2, label={\cpSystemFBDLabel}, label position=center-left]
+    \ifx\cpSystemFBDWeight\cp@true
+      \cpForceArrow[from={(2.0,1.6)}, direction=-90, length=1.5, label={$W$}, label side=right, label pos=0.65]
+    \fi
+    \ifx\cpSystemFBDNormal\cp@true
+      \cpForceArrow[from={(2.0,2.2)}, direction=90, length=1.4, label={$N$}, label side=left]
+    \fi
+    \ifx\cpSystemFBDFriction\cp@true
+      \cpForceArrow[from={(1.1,1.6)}, direction=180, length=1.2, label={$f$}, label side=above]
+    \fi
+    \ifx\cpSystemFBDTension\cp@true
+      \cpForceArrow[from={(2.9,1.6)}, direction=0, length=1.2, label={$T$}, label side=above]
+    \fi
+    \ifx\cpSystemFBDApplied\cp@true
+      \cpForceArrow[from={(2.9,1.2)}, direction=0, length=1.6, label={$F$}, label side=above]
+    \fi
+  \end{tikzpicture}
+}

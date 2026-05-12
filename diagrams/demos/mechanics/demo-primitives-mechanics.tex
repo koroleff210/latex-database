@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+
+\begin{document}
+\section*{Mechanics Primitives}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+  \cpGroundLine[from={(0,0)}, to={(4,0)}]
+  \cpBlock[at={(0.6,0)}, width=1.8, height=1.1, label={$m$}]
+  \cpMass[at={(4.8,0)}, label={$m_1$}]
+  \cpPulley[at={(8.1,0.6)}, radius=0.45]
+  \cpStringSegment[from={(6.9,0.6)}, to={(8.1,0.6)}, label={$T$}]
+  \cpSpring[from={(9.4,0.6)}, to={(12.2,0.6)}, label={$k$}]
+  \cpPointMass[at={(13.3,0.6)}, label={$P$}]
+  \cpForceArrow[from={(1.5,0.55)}, direction=90, length=1.5, label={$N$}]
+  \cpForceArrow[from={(1.5,0.55)}, direction=-90, length=1.5, label={$W$}]
+  \cpIncline[origin={(14.4,0)}, length=3.6, angle=28]
+\end{tikzpicture}
+\end{center}
+
+\end{document}

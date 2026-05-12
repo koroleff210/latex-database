@@ -1,0 +1,101 @@
+\pgfkeys{
+  /cp/shmgraph/.is family,
+  /cp/shmgraph,
+  width/.store in=\cpSHMWidth,
+  width=9cm,
+  height/.store in=\cpSHMHeight,
+  height=6cm,
+  amplitude/.store in=\cpSHMAmplitude,
+  amplitude=2,
+  period/.store in=\cpSHMPeriod,
+  period=4,
+  phase/.store in=\cpSHMPhase,
+  phase=0,
+  cycles/.store in=\cpSHMCycles,
+  cycles=2,
+  xlabel/.store in=\cpSHMXLabel,
+  xlabel={time / s},
+  ylabel/.store in=\cpSHMYLabel,
+  ylabel={displacement / cm},
+  ymin/.store in=\cpSHMYMin,
+  ymin=-2.5,
+  ymax/.store in=\cpSHMYMax,
+  ymax=2.5,
+  grid/.store in=\cpSHMGrid,
+  grid=none,
+  show equilibrium line/.store in=\cpSHMEquilibrium,
+  show equilibrium line=true,
+  equal units/.store in=\cpSHMEqualUnits,
+  equal units=false,
+}
+
+\NewDocumentCommand{\cpSHMDisplacementTime}{O{}}{%
+  \pgfkeys{/cp/shmgraph, width=9cm, height=6cm, amplitude=2, period=4, phase=0, cycles=2, xlabel={time / s}, ylabel={displacement / cm}, ymin=-2.5, ymax=2.5, grid=none, show equilibrium line=true, equal units=false, #1}%
+  \pgfmathsetmacro{\cpSHMXMax}{\cpSHMCycles*\cpSHMPeriod}
+  \cpAxes[
+    width=\cpSHMWidth,
+    height=\cpSHMHeight,
+    xmin=0,
+    xmax=\cpSHMXMax,
+    ymin=\cpSHMYMin,
+    ymax=\cpSHMYMax,
+    xlabel={\cpSHMXLabel},
+    ylabel={\cpSHMYLabel},
+    grid=\cpSHMGrid,
+    equal units=\cpSHMEqualUnits
+  ]{
+    \cp@iftrue{\cpSHMEquilibrium}{%
+      \addplot[/cp/guide, domain=0:\cpSHMXMax] {0};
+    }{}
+    \addplot[black, line width=\cpHeavyLineWidth, samples=201, domain=0:\cpSHMXMax] {\cpSHMAmplitude*sin(deg(2*pi*x/\cpSHMPeriod + \cpSHMPhase))};
+  }
+}
+
+\pgfkeys{
+  /cp/shmcompare/.is family,
+  /cp/shmcompare,
+  width/.store in=\cpSHMCompareWidth,
+  width=10cm,
+  height/.store in=\cpSHMCompareHeight,
+  height=6cm,
+  amplitude/.store in=\cpSHMCompareAmplitude,
+  amplitude=2,
+  period/.store in=\cpSHMComparePeriod,
+  period=4,
+  cycles/.store in=\cpSHMCompareCycles,
+  cycles=2,
+  first label/.store in=\cpSHMCompareFirstLabel,
+  first label={$x$},
+  second label/.store in=\cpSHMCompareSecondLabel,
+  second label={$v$},
+  second phase/.store in=\cpSHMCompareSecondPhase,
+  second phase=pi/2,
+  ylabel/.store in=\cpSHMCompareYLabel,
+  ylabel={arbitrary units},
+  grid/.store in=\cpSHMCompareGrid,
+  grid=none,
+  equal units/.store in=\cpSHMCompareEqualUnits,
+  equal units=false,
+}
+
+\NewDocumentCommand{\cpSHMPhaseComparison}{O{}}{%
+  \pgfkeys{/cp/shmcompare, width=10cm, height=6cm, amplitude=2, period=4, cycles=2, first label={$x$}, second label={$v$}, second phase=pi/2, ylabel={arbitrary units}, grid=none, equal units=false, #1}%
+  \pgfmathsetmacro{\cpSHMCompareXMax}{\cpSHMCompareCycles*\cpSHMComparePeriod}
+  \cpAxes[
+    width=\cpSHMCompareWidth,
+    height=\cpSHMCompareHeight,
+    xmin=0,
+    xmax=\cpSHMCompareXMax,
+    ymin={-1.3*\cpSHMCompareAmplitude},
+    ymax={1.3*\cpSHMCompareAmplitude},
+    xlabel={time / s},
+    ylabel={\cpSHMCompareYLabel},
+    grid=\cpSHMCompareGrid,
+    equal units=\cpSHMCompareEqualUnits
+  ]{
+    \addplot[black, line width=\cpHeavyLineWidth, samples=201, domain=0:\cpSHMCompareXMax] {\cpSHMCompareAmplitude*sin(deg(2*pi*x/\cpSHMComparePeriod))};
+    \addplot[black, dashed, line width=\cpLineWidth, samples=201, domain=0:\cpSHMCompareXMax] {\cpSHMCompareAmplitude*sin(deg(2*pi*x/\cpSHMComparePeriod + \cpSHMCompareSecondPhase))};
+    \node[/cp/label, anchor=west] at (axis cs:{0.72*\cpSHMCompareXMax},{0.9*\cpSHMCompareAmplitude}) {\cpSHMCompareFirstLabel};
+    \node[/cp/label, anchor=west] at (axis cs:{0.72*\cpSHMCompareXMax},{-0.9*\cpSHMCompareAmplitude}) {\cpSHMCompareSecondLabel};
+  }
+}

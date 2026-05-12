@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+
+\begin{document}
+\section*{Graph Axes}
+
+\begin{tabular}{cc}
+\cpBlankGraphAxes[
+  width=7cm,
+  height=5cm,
+  xmin=0, xmax=20,
+  ymin=0, ymax=30,
+  xlabel={time / s},
+  ylabel={velocity / m s$^{-1}$},
+  grid=major
+] &
+\cpAxes[
+  width=7cm,
+  height=5cm,
+  xmin=0, xmax=8,
+  ymin=-2, ymax=2,
+  xlabel={time / s},
+  ylabel={displacement / cm},
+  grid=both
+]{
+  \addplot[/cp/guide, domain=0:8] {0};
+} \\
+\end{tabular}
+
+\end{document}

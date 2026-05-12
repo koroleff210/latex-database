@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+
+\begin{document}
+\section*{Field Marker Regions}
+
+\begin{center}
+\begin{tikzpicture}
+  \cpFieldDotRegion[origin={(0,0)}, width=4, height=3, rows=4, cols=5, boundary label={out of page}]
+  \cpFieldCrossRegion[origin={(5.2,0)}, width=4, height=3, rows=4, cols=5, boundary label={into page}]
+\end{tikzpicture}
+\end{center}
+
+\end{document}

@@ -1,0 +1,27 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{canonical-physics}[2026/04/08 Canonical Physics diagrams]
+
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\RequirePackage{xparse}
+\RequirePackage{ifthen}
+\RequirePackage{amsmath}
+
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,angles,quotes,positioning}
+\pgfplotsset{compat=1.18}
+
+\makeatletter
+\input{core/cp-base.tex}
+\input{core/cp-keys.tex}
+\input{core/cp-styles.tex}
+\input{core/cp-labels.tex}
+\input{tikz/cp-primitives-mechanics.tex}
+\input{tikz/cp-circuits.tex}
+\input{tikz/cp-systems-mechanics.tex}
+\input{tikz/cp-fields-markers.tex}
+\input{pgfplots/cp-axes.tex}
+\input{pgfplots/cp-graphs-motion.tex}
+\input{pgfplots/cp-graphs-shm.tex}
+\makeatother
+
+\endinput

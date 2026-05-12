@@ -1,0 +1,67 @@
+\pgfkeys{
+  /cp/axis/.is family,
+  /cp/axis,
+  width/.store in=\cpAxisWidth,
+  width=9cm,
+  height/.store in=\cpAxisHeight,
+  height=6cm,
+  xmin/.store in=\cpAxisXMin,
+  xmin=0,
+  xmax/.store in=\cpAxisXMax,
+  xmax=10,
+  ymin/.store in=\cpAxisYMin,
+  ymin=0,
+  ymax/.store in=\cpAxisYMax,
+  ymax=10,
+  xlabel/.store in=\cpAxisXLabel,
+  xlabel={$x$},
+  ylabel/.store in=\cpAxisYLabel,
+  ylabel={$y$},
+  xtick distance/.store in=\cpAxisXTickDistance,
+  xtick distance=2,
+  ytick distance/.store in=\cpAxisYTickDistance,
+  ytick distance=2,
+  minor x tick num/.store in=\cpAxisMinorX,
+  minor x tick num=0,
+  minor y tick num/.store in=\cpAxisMinorY,
+  minor y tick num=0,
+  grid/.store in=\cpAxisGrid,
+  grid=none,
+  equal units/.store in=\cpAxisEqualUnits,
+  equal units=false,
+}
+
+\NewDocumentCommand{\cpAxes}{O{} +m}{%
+  \pgfkeys{/cp/axis, width=9cm, height=6cm, xmin=0, xmax=10, ymin=0, ymax=10, xlabel={$x$}, ylabel={$y$}, xtick distance=2, ytick distance=2, minor x tick num=0, minor y tick num=0, grid=none, equal units=false, #1}%
+  \def\cpAxisEqualUnitsOptions{}%
+  \cp@iftrue{\cpAxisEqualUnits}{%
+    \def\cpAxisEqualUnitsOptions{axis equal image, scale only axis,}%
+  }{}
+  \begin{tikzpicture}
+    \begin{axis}[
+      cp axis exam,
+      width=\cpAxisWidth,
+      height=\cpAxisHeight,
+      xmin=\cpAxisXMin,
+      xmax=\cpAxisXMax,
+      ymin=\cpAxisYMin,
+      ymax=\cpAxisYMax,
+      xlabel={\cpAxisXLabel},
+      ylabel={\cpAxisYLabel},
+      xtick distance=\cpAxisXTickDistance,
+      ytick distance=\cpAxisYTickDistance,
+      minor x tick num=\cpAxisMinorX,
+      minor y tick num=\cpAxisMinorY,
+      grid=\cpAxisGrid,
+      major grid style={black!20, line width=0.25pt},
+      minor grid style={black!10, line width=0.2pt},
+      \cpAxisEqualUnitsOptions
+    ]
+      #2
+    \end{axis}
+  \end{tikzpicture}
+}
+
+\NewDocumentCommand{\cpBlankGraphAxes}{O{}}{%
+  \cpAxes[#1]{}
+}

@@ -1,0 +1,15 @@
+{
+  "manifest_version": "1.0",
+  "id": "circuits.simple-loop-basic",
+  "family": "circuits",
+  "template": "cpCircuitSimpleLoop",
+  "engine": "tikz",
+  "title": "Simple circuit loop",
+  "description": "Loop circuit with rectangular resistors, battery, and clear junction labels.",
+  "parameters": {},
+  "export": {
+    "basename": "simple-loop-basic",
+    "formats": ["pdf"],
+    "copy_to_assets": false
+  }
+}

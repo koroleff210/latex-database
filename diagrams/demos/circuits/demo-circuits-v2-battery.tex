@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{tikz}
+\input{tikz/cp-circuits-v2.tex}
+
+\begin{document}
+\section*{Circuits V2 Battery Demo}
+
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(2.6,0)}, label={$b$}, label anchor=right]
+  \cpBatteryVTwoBetween[from=A, to=B, label={$\mathcal{E}_1=12\,\mathrm{V}$}, plus side=from, label side=below]
+
+  \cpCircuitVTwoNode[name=C, at={(4.0,0)}, label={$c$}, label anchor=left]
+  \cpCircuitVTwoNode[name=D, at={(6.6,0)}, label={$d$}, label anchor=right]
+  \cpBatteryVTwoBetween[from=C, to=D, label={$\mathcal{E}_2$}, plus side=to, label side=below]
+
+  \cpCircuitVTwoNode[name=E, at={(0,1.7)}, label={$e$}, label anchor=below]
+  \cpCircuitVTwoNode[name=F, at={(0,4.1)}, label={$f$}, label anchor=above]
+  \cpBatteryVTwoBetween[from=E, to=F, label={$\mathcal{E}_3$}, plus side=from, label side=right]
+
+  \cpCircuitVTwoNode[name=G, at={(2.0,1.7)}, label={$g$}, label anchor=below]
+  \cpCircuitVTwoNode[name=H, at={(2.0,4.1)}, label={$h$}, label anchor=above]
+  \cpBatteryVTwoBetween[from=G, to=H, label={$\mathcal{E}_4$}, plus side=to, label side=right]
+
+  \cpCircuitVTwoNode[name=I, at={(4.0,1.7)}, label={$i$}, label anchor=below]
+  \cpCircuitVTwoNode[name=J, at={(6.4,4.0)}, label={$j$}, label anchor=above]
+  \cpBatteryVTwoBetween[from=I, to=J, label={$\mathcal{E}_5$}, plus side=from, label side=ccw]
+
+  \cpCircuitVTwoNode[name=P, at={(0,6.0)}, label={$p$}, label anchor=left]
+  \cpCircuitVTwoNode[name=Q, at={(3.0,6.0)}, label={$q$}, label anchor=right]
+  \cpCircuitVTwoNode[name=R, at={(3.0,8.0)}, label={$r$}, label anchor=right]
+  \cpCircuitVTwoNode[name=S, at={(0,8.0)}, label={$s$}, label anchor=left]
+  \cpBatteryVTwoBetween[from=P, to=Q, label={$\mathcal{E}=12\,\mathrm{V}$}, plus side=from, label side=below]
+  \cpResistorVTwoBetween[from=Q, to=R, label={$R$}, label side=right]
+  \cpWireVTwoBetween[from=R, to=S]
+  \cpWireVTwoBetween[from=S, to=P]
+\end{cpCircuitVTwoDiagram}
+
+\end{document}

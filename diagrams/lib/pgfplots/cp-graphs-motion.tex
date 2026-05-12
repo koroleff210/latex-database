@@ -1,0 +1,91 @@
+\pgfkeys{
+  /cp/motiongraph/.is family,
+  /cp/motiongraph,
+  width/.store in=\cpMotionWidth,
+  width=9cm,
+  height/.store in=\cpMotionHeight,
+  height=6cm,
+  xmin/.store in=\cpMotionXMin,
+  xmin=0,
+  xmax/.store in=\cpMotionXMax,
+  xmax=10,
+  ymin/.store in=\cpMotionYMin,
+  ymin=0,
+  ymax/.store in=\cpMotionYMax,
+  ymax=10,
+  xlabel/.store in=\cpMotionXLabel,
+  xlabel={time / s},
+  ylabel/.store in=\cpMotionYLabel,
+  ylabel={velocity / m s$^{-1}$},
+  points/.store in=\cpMotionPoints,
+  points={(0,0) (5,5)},
+  mark points/.store in=\cpMotionMarkPoints,
+  mark points=false,
+  grid/.store in=\cpMotionGrid,
+  grid=none,
+  guide points/.store in=\cpMotionGuidePoints,
+  guide points={},
+  equal units/.store in=\cpMotionEqualUnits,
+  equal units=false,
+}
+
+\newcommand{\cp@motion@drawguidepair}[1]{%
+  \expandafter\cp@motion@drawguidepair@aux#1\relax
+}
+
+\def\cp@motion@drawguidepair@aux#1/#2\relax{%
+  \draw[/cp/guide] (axis cs:#1,0) -- (axis cs:#1,#2);
+  \draw[/cp/guide] (axis cs:0,#2) -- (axis cs:#1,#2);
+}
+
+\newcommand{\cp@motion@drawguides}[1]{%
+  \foreach \cpGuidePair in {#1} {%
+    \expandafter\cp@motion@drawguidepair\expandafter{\cpGuidePair}%
+  }%
+}
+
+\NewDocumentCommand{\cpVelocityTimeGraph}{O{}}{%
+  \pgfkeys{/cp/motiongraph, width=9cm, height=6cm, xmin=0, xmax=10, ymin=0, ymax=10, xlabel={time / s}, ylabel={velocity / m s$^{-1}$}, points={(0,0) (5,5)}, mark points=false, grid=none, guide points={}, equal units=false, #1}%
+  \cpAxes[
+    width=\cpMotionWidth,
+    height=\cpMotionHeight,
+    xmin=\cpMotionXMin,
+    xmax=\cpMotionXMax,
+    ymin=\cpMotionYMin,
+    ymax=\cpMotionYMax,
+    xlabel={\cpMotionXLabel},
+    ylabel={\cpMotionYLabel},
+    grid=\cpMotionGrid,
+    equal units=\cpMotionEqualUnits
+  ]{
+    \addplot[black, line width=\cpHeavyLineWidth] coordinates {\cpMotionPoints};
+    \cp@setifnotempty{%
+      \pgfplotsextra{%
+        \cp@motion@drawguides{\cpMotionGuidePoints}%
+      }%
+    }{\cpMotionGuidePoints}
+  }
+}
+
+\NewDocumentCommand{\cpDisplacementTimeGraph}{O{}}{%
+  \pgfkeys{/cp/motiongraph, width=9cm, height=6cm, xmin=0, xmax=10, ymin=0, ymax=10, xlabel={time / s}, ylabel={displacement / m}, points={(0,0) (5,5)}, mark points=false, grid=none, guide points={}, equal units=false, #1}%
+  \cpAxes[
+    width=\cpMotionWidth,
+    height=\cpMotionHeight,
+    xmin=\cpMotionXMin,
+    xmax=\cpMotionXMax,
+    ymin=\cpMotionYMin,
+    ymax=\cpMotionYMax,
+    xlabel={\cpMotionXLabel},
+    ylabel={\cpMotionYLabel},
+    grid=\cpMotionGrid,
+    equal units=\cpMotionEqualUnits
+  ]{
+    \addplot[black, line width=\cpHeavyLineWidth] coordinates {\cpMotionPoints};
+    \cp@setifnotempty{%
+      \pgfplotsextra{%
+        \cp@motion@drawguides{\cpMotionGuidePoints}%
+      }%
+    }{\cpMotionGuidePoints}
+  }
+}

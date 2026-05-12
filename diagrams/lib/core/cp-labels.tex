@@ -1,0 +1,15 @@
+\pgfkeys{
+  /cp/labelbox/.is family,
+  /cp/labelbox,
+  at/.store in=\cpLabelAt,
+  at={(0,0)},
+  text/.store in=\cpLabelText,
+  text={},
+  anchor/.store in=\cpLabelAnchor,
+  anchor=center,
+}
+
+\NewDocumentCommand{\cpLabel}{O{}}{%
+  \pgfkeys{/cp/labelbox, at={(0,0)}, text={}, anchor=center, #1}%
+  \node[/cp/label, anchor=\cpLabelAnchor] at \cpLabelAt {\cpLabelText};
+}

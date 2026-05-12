@@ -1,0 +1,19 @@
+{
+  "manifest_version": "1.0",
+  "id": "mechanics.two-mass-pulley-basic",
+  "family": "mechanics",
+  "template": "cpTwoMassPulleySystem",
+  "engine": "tikz",
+  "title": "Two-mass pulley",
+  "description": "Two hanging masses joined over a pulley.",
+  "parameters": {
+    "left mass label": "$m_1$",
+    "right mass label": "$m_2$",
+    "show acceleration arrows": true
+  },
+  "export": {
+    "basename": "two-mass-pulley-basic",
+    "formats": ["pdf"],
+    "copy_to_assets": false
+  }
+}

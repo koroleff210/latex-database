@@ -1,0 +1,130 @@
+\tikzset{
+  /cp/base/.style={
+    draw=black,
+    line width=\cpLineWidth,
+    scale=\cpDefaultScale,
+  },
+  /cp/outline/.style={
+    /cp/base,
+    fill=white,
+  },
+  /cp/heavy/.style={
+    draw=black,
+    line width=\cpHeavyLineWidth,
+  },
+  /cp/arrow/.style={
+    -{Latex[length=3mm,width=1.8mm]},
+    line width=\cpLineWidth,
+    draw=black,
+  },
+  /cp/vector/.style={
+    /cp/arrow,
+  },
+  /cp/vector/force/.style={
+    /cp/vector,
+  },
+  /cp/vector/velocity/.style={
+    /cp/vector,
+  },
+  /cp/vector/acceleration/.style={
+    /cp/vector,
+  },
+  /cp/label/.style={
+    font=\cpLabelFont,
+    inner sep=1.5pt,
+    fill=white,
+    text=black,
+  },
+  /cp/guide/.style={
+    draw=black,
+    line width=0.3pt,
+    dashed,
+  },
+  /cp/object/block/.style={
+    /cp/outline,
+  },
+  /cp/object/mass/.style={
+    /cp/outline,
+  },
+  /cp/object/pulley/.style={
+    /cp/base,
+    fill=white,
+  },
+  /cp/object/string/.style={
+    /cp/base,
+  },
+  /cp/object/spring/.style={
+    /cp/base,
+  },
+  /cp/object/ground/.style={
+    /cp/heavy,
+  },
+  /cp/field/dot/.style={
+    fill=black,
+    draw=black,
+  },
+  /cp/field/cross/.style={
+    /cp/base,
+  },
+  /cp/circuit/wire/.style={
+    draw=black,
+    line width=\cpLineWidth,
+  },
+  /cp/circuit/node/.style={
+    draw=black,
+    fill=black,
+    circle,
+    inner sep=0pt,
+    minimum size=2.5pt,
+  },
+  /cp/circuit/resistor/.style={
+    draw=black,
+    fill=white,
+    line width=\cpLineWidth,
+  },
+  /cp/circuit/battery/.style={
+    draw=black,
+    line width=\cpLineWidth,
+  },
+  /cp/circuit/current/.style={
+    draw=blue!70!black,
+    line width=\cpLineWidth,
+    -{Latex[length=3mm,width=1.8mm]},
+  },
+  /cp/circuit/current label/.style={
+    /cp/label,
+    text=blue!70!black,
+  },
+}
+
+\pgfplotsset{
+  cp axis exam/.style={
+    width=9cm,
+    height=6cm,
+    axis lines=left,
+    axis line style={black, line width=\cpLineWidth},
+    tick style={black, line width=\cpLineWidth},
+    tick label style={font=\small},
+    label style={font=\small},
+    xlabel near ticks,
+    ylabel near ticks,
+    enlargelimits=false,
+    clip=false,
+  },
+  cp grid major/.style={
+    grid=major,
+    major grid style={black!20, line width=0.25pt},
+  },
+  cp grid both/.style={
+    grid=both,
+    major grid style={black!20, line width=0.25pt},
+    minor grid style={black!10, line width=0.2pt},
+  },
+  cp graph motion/.style={
+    cp axis exam,
+  },
+  cp graph shm/.style={
+    cp axis exam,
+    samples=200,
+  },
+}

@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+
+\begin{document}
+\section*{Motion Graphs}
+
+\begin{tabular}{cc}
+\cpVelocityTimeGraph[
+  width=7.2cm,
+  height=5.4cm,
+  xmin=0, xmax=20,
+  ymin=0, ymax=30,
+  points={(0,30) (20,0)},
+  guide points={20/0},
+  grid=major
+] &
+\cpDisplacementTimeGraph[
+  width=7.2cm,
+  height=5.4cm,
+  xmin=0, xmax=12,
+  ymin=0, ymax=18,
+  points={(0,0) (4,6) (8,6) (12,14)},
+  ylabel={displacement / m},
+  grid=major
+] \\
+\end{tabular}
+
+\end{document}

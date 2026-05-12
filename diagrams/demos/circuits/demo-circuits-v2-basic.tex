@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{tikz}
+\input{tikz/cp-circuits-v2.tex}
+
+\begin{document}
+\section*{Circuits V2 Basic Demo}
+
+\begin{cpCircuitVTwoDiagram}
+  \cpCircuitVTwoNode[name=A, at={(0,0)}, label={$a$}, label anchor=left]
+  \cpCircuitVTwoNode[name=B, at={(2.4,0)}, label={$b$}, label anchor=right]
+  \cpWireVTwoBetween[from=A, to=B]
+
+  \cpCircuitVTwoNode[name=C, at={(0,1.6)}, label={$c$}, label anchor=left]
+  \cpCircuitVTwoNode[name=D, at={(2.4,1.6)}, label={$d$}, label anchor=right]
+  \cpResistorVTwoBetween[from=C, to=D, label={$R_h$}, label side=above]
+
+  \cpCircuitVTwoNode[name=E, at={(4.0,0)}, label={$e$}, label anchor=below]
+  \cpCircuitVTwoNode[name=F, at={(4.0,2.4)}, label={$f$}, label anchor=above]
+  \cpResistorVTwoBetween[from=E, to=F, label={$R_v$}, label side=right]
+
+  \cpCircuitVTwoNode[name=G, at={(5.7,0)}, label={$g$}, label anchor=below]
+  \cpCircuitVTwoNode[name=H, at={(8.0,2.0)}, label={$h$}, label anchor=above]
+  \cpResistorVTwoBetween[from=G, to=H, label={$R_d$}, label side=ccw]
+
+  \cpCircuitVTwoNode[name=P, at={(0,4.0)}, label={$p$}, label anchor=left]
+  \cpCircuitVTwoNode[name=Q, at={(2.5,4.0)}, label={$q$}, label anchor=right]
+  \cpCircuitVTwoNode[name=R, at={(2.5,6.0)}, label={$r$}, label anchor=right]
+  \cpCircuitVTwoNode[name=S, at={(0,6.0)}, label={$s$}, label anchor=left]
+  \cpWireVTwoBetween[from=P, to=Q]
+  \cpResistorVTwoBetween[from=Q, to=R, label={$R_1$}, label side=right]
+  \cpWireVTwoBetween[from=R, to=S]
+  \cpWireVTwoBetween[from=S, to=P]
+\end{cpCircuitVTwoDiagram}
+
+\end{document}

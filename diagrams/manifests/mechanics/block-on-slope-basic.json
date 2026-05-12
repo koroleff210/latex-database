@@ -1,0 +1,23 @@
+{
+  "manifest_version": "1.0",
+  "id": "mechanics.block-on-slope-basic",
+  "family": "mechanics",
+  "template": "cpBlockOnSlope",
+  "engine": "tikz",
+  "title": "Block on slope",
+  "description": "Inclined-plane setup with weight and normal shown.",
+  "parameters": {
+    "angle": 30,
+    "slope length": 5.5,
+    "block label": "$m$",
+    "show weight": true,
+    "show normal": true,
+    "show friction": false,
+    "show component axes": false
+  },
+  "export": {
+    "basename": "block-on-slope-basic",
+    "formats": ["pdf"],
+    "copy_to_assets": false
+  }
+}

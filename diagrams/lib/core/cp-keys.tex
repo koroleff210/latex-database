@@ -1,0 +1,13 @@
+\pgfkeys{
+  /cp/setup/.is family,
+  /cp/setup,
+  scale/.code={\renewcommand{\cpDefaultScale}{#1}},
+  line width/.code={\renewcommand{\cpLineWidth}{#1}},
+  heavy line width/.code={\renewcommand{\cpHeavyLineWidth}{#1}},
+  arrow scale/.code={\renewcommand{\cpArrowScale}{#1}},
+  label font/.code={\renewcommand{\cpLabelFont}{#1}},
+}
+
+\NewDocumentCommand{\cpSetup}{m}{%
+  \pgfkeys{/cp/setup, #1}%
+}

@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage[margin=10mm]{geometry}
+\pagestyle{empty}
+\makeatletter
+\def\input@path{{../../lib/}}
+\makeatother
+\usepackage{canonical-physics}
+
+\begin{document}
+\section*{SHM Graphs}
+
+\begin{tabular}{cc}
+\cpSHMDisplacementTime[
+  width=7.2cm,
+  height=5.4cm,
+  amplitude=2,
+  period=4,
+  cycles=2,
+  grid=major
+] &
+\cpSHMPhaseComparison[
+  width=7.2cm,
+  height=5.4cm,
+  amplitude=2,
+  period=4,
+  cycles=2,
+  first label={$x$},
+  second label={$v$},
+  grid=major
+] \\
+\end{tabular}
+
+\end{document}
